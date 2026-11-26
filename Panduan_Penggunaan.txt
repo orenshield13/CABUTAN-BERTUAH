@@ -1,0 +1,61 @@
+=======================================================
+   APLIKASI CABUTAN BERTUAH (LUCKY DRAW PRO)
+=======================================================
+
+CARA PENGGUNAAN:
+1. MOD BIASA (1 Komputer Sahaja): Dwiklik fail "Buka_Lucky_Draw.bat" atau buka fail "index.html".
+2. MOD VIP EKSKLUSIF (Butang Cabutan di Telefon VIP untuk Top 10):
+   - Dwiklik fail "Buka_Lucky_Draw_VIP.bat" untuk menghidupkan pelayan Wi-Fi tempatan.
+   - Pastikan Laptop dan Telefon VIP bersambung ke rangkaian Wi-Fi / Hotspot yang sama.
+   - Klik butang "📱 Mod VIP (Telefon)" di bahagian atas kanan untuk melihat pautan khas (contoh: http://192.168.x.x:8080/vip).
+   - Buka pautan tersebut di pelayar telefon VIP.
+   - Apabila acara tiba ke Top 10 (Hadiah Utama #10 hingga #1), butang emas 3D di telefon VIP akan menyala secara automatik dan VIP boleh menekannya untuk memulakan cabutan di skrin besar!
+   - (Tips: Terdapat suis "Mod Raptai / Ujian" di bahagian bawah telefon VIP jika ingin menguji sebelum acara sebenar).
+3. Tiada sebarang pemasangan perisian tambahan atau internet diperlukan (100% Offline melalui Wi-Fi/Hotspot tempatan).
+
+PAPARAN KAD TERUS SEMUA PEMENANG (1 HINGGA 10 SERENTAK - TANPA PERLU SCROLL & TANPA ARROW/SPACEBAR):
+- Apabila membuat cabutan 1 orang, atau kelompok (2, 3, 5, sehingga 10 pemenang serentak):
+  * SEMUA kad pemenang dipaparkan TERUS secara serentak dalam satu paparan pop-up (Dynamic Grid).
+  * Tidak perlu tekan butang anak panah (arrow) atau space bar berulang kali - semua pemenang terus kelihatan serta-merta!
+  * Susunan kad automatik yang kemas dan responsif:
+    - 1 Pemenang: 1 Kad Wira Utama yang besar di tengah.
+    - 2 Pemenang: 2 Kad sebaris (2 kolum).
+    - 3 Pemenang: 3 Kad sebaris (3 kolum).
+    - 4 Pemenang: Susunan 2x2.
+    - 5 Pemenang: 5 Kad sebaris (5 kolum).
+    - 10 Pemenang: Susunan 2 baris x 5 kolum.
+  * 100% SIFAR SKROL (Zero Scroll): Direka khas supaya muat kemas pada skrin dewan/projektor tanpa sebarang palang skrol (scroll bar).
+  * Setiap kad lengkap dengan lencana hadiah (Hadiah No. X / Hadiah Utama bersinar emas) dan nama pemenang yang tebal & terang.
+  * Untuk meneruskan, klik butang 'Teruskan Cabutan' atau cukup tekan [Enter], [Space], atau [Esc] sekali sahaja.
+
+PENGURUSAN PEMENANG TIDAK HADIR (RESET / CABUT SEMULA):
+- Jika pemenang yang dipanggil tidak hadir di dalam dewan:
+  * Anda boleh tekan butang "🔄 Cabut Semula" pada baris nama pemenang di jadual 'Senarai Pemenang Bertuah' (atau butang "❌ Tidak Hadir" pada kad pemenang dalam pop-up).
+  * Sistem akan membatalkan kemenangan bagi nombor tersebut sahaja dan menetapkan semula giliran cabutan terus kepada nombor hadiah berkenaan.
+  * Anda diberi pilihan sama ada mahu memasukkan semula nama peserta ke dalam senarai cabutan atau membatalkannya terus (disqualify).
+  * Bilangan cabutan disetkan secara automatik kepada 1 untuk mencabut pengganti hadiah tersebut.
+  * Selepas pemenang pengganti dicabut, sistem akan menyambung semula giliran nombor seterusnya secara pintar tanpa melangkau atau mengulangi hadiah yang sudah selesai!
+
+SISTEM 100 HADIAH & KAWALAN KESELAMATAN:
+- Nombor bermula dari 100 (kiraan undur / countdown: 100 ➔ 1).
+- Hadiah #100 hingga #11: Hadiah No. 100 hingga No. 11 (90 hadiah).
+- Hadiah #10 hingga #1: "Hadiah Utama" (10 hadiah kemuncak).
+- KAWALAN KUNCI AUTOMATIK (RESTRICTION):
+  * Selepas Hadiah Utama No. 1 dicabut, butang cabutan akan dikunci secara automatik ("🏁 CABUTAN TELAH SELESAI") dan tidak boleh ditekan lagi.
+  * Bilangan cabutan disekat pintar supaya tidak melebihi baki hadiah yang tinggal.
+- PETAK PAPARAN NAMA PENTAS TERKUNCI (FIXED DISPLAY SCREEN):
+  * Saiz kotak paparan dikunci sepenuhnya (tidak akan melompat, membesar atau mengecil semasa nama bergolek).
+  * Saiz tulisan nama menyesuaikan diri secara automatik mengikut kepanjangan nama peserta.
+
+CIRI-CIRI UTAMA LAIN:
+- Apabila memasuki Hadiah Utama (#10 hingga #1):
+  * Pentas bertukar warna emas berkilau (Gold Climax Theme).
+  * Bunyi fanfare kemenangan yang lebih megah dan gempak.
+  * Bunga api kertas (confetti) lebih meriah.
+- Masukkan senarai nama peserta bila-bila masa (salin & tampal dari Excel atau muat naik fail .txt / .csv).
+- Pilihan untuk mengeluarkan nama pemenang secara automatik daripada senarai peserta.
+- Simpanan automatik dalam pelayar (Local Storage) - senarai & rekod pemenang tidak akan hilang jika pelayar ditutup.
+- Rekod pemenang berserta No. Hadiah (#100, #99, ..., #1), Kategori Hadiah, Nama, Tarikh & Masa.
+- Fungsi "📊 Eksport Excel (.xlsx)" rasmi, "📥 CSV", dan "📋 Salin".
+- Mod Skrin Penuh (tekan butang "Skrin Penuh" di atas kanan untuk sambungan ke projektor).
+=======================================================

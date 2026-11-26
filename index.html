@@ -1,0 +1,2778 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi Cabutan Bertuah (Lucky Draw Pro)</title>
+  <style>
+    :root {
+      --bg-dark: #0b0f19;
+      --card-bg: rgba(22, 30, 49, 0.85);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary: #f59e0b;
+      --primary-hover: #d97706;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.4);
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 10%, #1e1b4b 0%, #0f172a 60%, #06080e 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    header {
+      padding: 1.25rem 2rem;
+      background: rgba(11, 15, 25, 0.6);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      font-size: 2rem;
+      filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.5));
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .top-controls {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .btn-icon {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-icon:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1350px;
+      margin: 1.5rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 1.5rem;
+      flex: 1;
+      width: 100%;
+    }
+
+    @media (max-width: 1024px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #e2e8f0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 0.6rem;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      background: rgba(99, 102, 241, 0.2);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      font-weight: 600;
+    }
+
+    .badge.success {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-prize-regular {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .badge-prize-grand {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(234, 88, 12, 0.25));
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 6px;
+      display: inline-block;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+    }
+
+    .prize-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      padding: 0.2rem 0.45rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f1f5f9;
+      border: 1px solid var(--card-border);
+    }
+
+    .prize-num-badge.grand {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #1e1b4b;
+      border-color: #fbbf24;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
+    }
+
+    .btn-redraw {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-redraw:hover {
+      background: #ef4444;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-card-redraw {
+      margin-top: 0.45rem;
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      border-radius: 9999px;
+      padding: 0.22rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .btn-card-redraw:hover {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #ef4444;
+      transform: scale(1.05);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.6);
+    }
+
+    /* Banner Nombor Hadiah di Pentas */
+    .prize-stage-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.55rem 1.4rem;
+      border-radius: 9999px;
+      margin-bottom: 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .prize-stage-banner.regular {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      color: #93c5fd;
+    }
+
+    .prize-stage-banner.regular .prize-tag-highlight {
+      background: #2563eb;
+      color: #fff;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+    }
+
+    .prize-stage-banner.grand {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(220, 38, 38, 0.25));
+      border: 2px solid #f59e0b;
+      color: #fef08a;
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.4);
+      animation: pulseGrand 1.5s infinite alternate;
+    }
+
+    .prize-stage-banner.grand .prize-tag-highlight {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      padding: 0.25rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+    }
+
+    @keyframes pulseGrand {
+      0% { transform: scale(1); box-shadow: 0 0 20px rgba(245, 158, 11, 0.3); }
+      100% { transform: scale(1.03); box-shadow: 0 0 35px rgba(245, 158, 11, 0.6); }
+    }
+
+    /* Kotak Tetapan Hadiah */
+    .prize-settings-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 0.9rem;
+      margin-top: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .grid-2-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+
+    .tip-box {
+      background: rgba(245, 158, 11, 0.1);
+      border-left: 3px solid #f59e0b;
+      padding: 0.6rem 0.75rem;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.8rem;
+      color: #fef3c7;
+      line-height: 1.4;
+      margin-top: 0.4rem;
+    }
+
+    /* Sidebar - Input & Settings */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .textarea-wrapper {
+      position: relative;
+      margin-bottom: 0.75rem;
+    }
+
+    textarea {
+      width: 100%;
+      height: 220px;
+      background: rgba(10, 15, 29, 0.8);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      color: #f1f5f9;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    .input-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .btn {
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      border: none;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-danger-outline {
+      background: transparent;
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger-outline:hover {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: #ef4444;
+    }
+
+    .btn-excel {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-excel:hover {
+      background: linear-gradient(135deg, #34d399, #10b981);
+      transform: translateY(-1px);
+    }
+
+    .form-group {
+      margin-bottom: 0.9rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      background: rgba(10, 15, 29, 0.8);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    select:focus, input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Main Stage */
+    .stage-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .stage-card {
+      background: radial-gradient(circle at 50% 30%, rgba(30, 41, 75, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+      border: 2px solid rgba(245, 158, 11, 0.25);
+      border-radius: 20px;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.6), inset 0 0 50px rgba(99, 102, 241, 0.1);
+    }
+
+    .stage-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .stage-subtitle {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: #f59e0b;
+      margin-bottom: 1.5rem;
+      font-weight: 700;
+    }
+
+    /* Rolling Display Box (Saiz Dikunci & Stabil) */
+    .display-screen {
+      background: rgba(6, 11, 23, 0.85);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 0.75rem 1.25rem;
+      margin: 0 auto 2rem;
+      width: 100%;
+      max-width: 680px;
+      height: 155px; /* Kunci saiz petak supaya tidak berubah atau melompat */
+      min-height: 155px;
+      max-height: 155px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.8);
+      position: relative;
+      overflow: hidden; /* Mengunci sempadan petak */
+      box-sizing: border-box;
+    }
+
+    .rolling-name {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+      text-align: center;
+      line-height: 1.25;
+      width: 100%;
+      max-height: 130px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+      transition: font-size 0.15s ease, transform 0.1s ease;
+    }
+
+    .rolling-name.winner-highlight {
+      color: #fbbf24;
+      text-shadow: 0 0 30px rgba(245, 158, 11, 0.8), 0 0 10px rgba(251, 191, 36, 0.5);
+      animation: pulseWin 0.6s infinite alternate;
+    }
+
+    @keyframes pulseWin {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.03); }
+    }
+
+    .draw-btn-container {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .btn-draw {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 50%, #db2777 100%);
+      color: #ffffff;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 1.1rem 3rem;
+      border-radius: 9999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(234, 88, 12, 0.4), 0 0 20px rgba(245, 158, 11, 0.3);
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn-draw:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 15px 30px rgba(234, 88, 12, 0.6), 0 0 35px rgba(245, 158, 11, 0.5);
+    }
+
+    .btn-draw:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-draw:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      filter: grayscale(0.7);
+    }
+
+    .btn-draw.btn-draw-completed {
+      background: linear-gradient(135deg, #334155 0%, #1e293b 100%) !important;
+      color: #94a3b8 !important;
+      box-shadow: none !important;
+      cursor: not-allowed !important;
+      filter: none !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+
+    /* Winners History Table */
+    .history-card {
+      flex: 1;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .history-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th {
+      padding: 0.75rem 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .winner-rank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Modal Popup for Winner */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 18, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      padding: 1.5rem;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-box {
+      background: linear-gradient(135deg, #1e1b4b, #0f172a);
+      border: 2px solid #f59e0b;
+      box-shadow: 0 0 50px rgba(245, 158, 11, 0.4);
+      border-radius: 24px;
+      padding: 1.8rem 2rem 1.6rem;
+      text-align: center;
+      max-width: 620px;
+      width: 100%;
+      transform: scale(0.85);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      max-height: 94vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-sizing: border-box;
+    }
+
+    /* Pelbagai lebar modal mengikut bilangan pemenang */
+    .modal-box.modal-size-1 { max-width: 580px; }
+    .modal-box.modal-size-2 { max-width: 820px; }
+    .modal-box.modal-size-3 { max-width: 1040px; }
+    .modal-box.modal-size-4 { max-width: 860px; }
+    .modal-box.modal-size-5 { max-width: 1240px; }
+    .modal-box.modal-size-6 { max-width: 1100px; }
+    .modal-box.modal-size-multi { max-width: 1280px; }
+
+    .modal-overlay.active .modal-box {
+      transform: scale(1);
+    }
+
+    .modal-header-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .modal-icon {
+      font-size: 2.8rem;
+      line-height: 1;
+      animation: bounce 1s infinite alternate;
+    }
+
+    @keyframes bounce {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-6px); }
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #f59e0b;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .modal-subtitle-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      margin-top: 0.15rem;
+    }
+
+    /* Grid Kad Pemenang (1 hingga 10 Papar Serentak Tanpa Scroll) */
+    .modal-cards-grid {
+      display: grid;
+      gap: 0.85rem;
+      width: 100%;
+      margin: 0.5rem 0 1.2rem;
+      align-items: stretch;
+      box-sizing: border-box;
+    }
+
+    .modal-cards-grid.grid-1 {
+      grid-template-columns: 1fr;
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .modal-cards-grid.grid-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .modal-cards-grid.grid-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .modal-cards-grid.grid-4 {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.8rem;
+    }
+
+    .modal-cards-grid.grid-5 {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.7rem;
+    }
+
+    .modal-cards-grid.grid-6 {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.7rem;
+    }
+
+    .modal-cards-grid.grid-7,
+    .modal-cards-grid.grid-8 {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.65rem;
+    }
+
+    .modal-cards-grid.grid-9 {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+    }
+
+    .modal-cards-grid.grid-10 {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.65rem;
+    }
+
+    /* Setiap Kad Pemenang */
+    .winner-grid-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(245, 158, 11, 0.35);
+      border-radius: 14px;
+      padding: 0.75rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: modalCardPopIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+      animation-delay: calc(var(--delay, 0) * 0.035s);
+      min-height: 95px;
+      box-sizing: border-box;
+    }
+
+    .winner-grid-card:hover {
+      transform: translateY(-2px);
+      box-shadow: inset 0 0 20px rgba(245, 158, 11, 0.2), 0 8px 24px rgba(245, 158, 11, 0.3);
+    }
+
+    .winner-grid-card.grand {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(220, 38, 38, 0.22));
+      border: 2px solid #f59e0b;
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.4), inset 0 0 15px rgba(245, 158, 11, 0.25);
+    }
+
+    @keyframes modalCardPopIn {
+      0% { opacity: 0; transform: scale(0.85) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .card-prize-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(37, 99, 235, 0.25);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      margin-bottom: 0.45rem;
+      line-height: 1.2;
+    }
+
+    .winner-grid-card.grand .card-prize-pill {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      border-color: #fbbf24;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+    }
+
+    .card-winner-name {
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+      word-break: break-word;
+      width: 100%;
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+    }
+
+    .winner-grid-card.grand .card-winner-name {
+      color: #fef08a;
+      text-shadow: 0 0 18px rgba(245, 158, 11, 0.8), 0 0 8px rgba(251, 191, 36, 0.5);
+    }
+
+    /* Penyesuaian Saiz Kad Mengikut Bilangan */
+    .modal-cards-grid.grid-1 .winner-grid-card {
+      min-height: 160px;
+      padding: 1.6rem 1.4rem;
+    }
+    .modal-cards-grid.grid-1 .card-prize-pill {
+      font-size: 0.95rem;
+      padding: 0.35rem 1rem;
+      margin-bottom: 0.8rem;
+    }
+    .modal-cards-grid.grid-1 .card-winner-name {
+      font-size: 2.25rem;
+    }
+
+    .modal-cards-grid.grid-2 .winner-grid-card {
+      min-height: 135px;
+      padding: 1.2rem 1rem;
+    }
+    .modal-cards-grid.grid-2 .card-winner-name {
+      font-size: 1.65rem;
+    }
+
+    .modal-cards-grid.grid-3 .winner-grid-card {
+      min-height: 125px;
+      padding: 1rem 0.9rem;
+    }
+    .modal-cards-grid.grid-3 .card-winner-name {
+      font-size: 1.35rem;
+    }
+
+    .modal-cards-grid.grid-4 .winner-grid-card {
+      min-height: 110px;
+      padding: 0.85rem 0.8rem;
+    }
+    .modal-cards-grid.grid-4 .card-winner-name {
+      font-size: 1.3rem;
+    }
+
+    .modal-cards-grid.grid-5 .winner-grid-card {
+      min-height: 115px;
+      padding: 0.8rem 0.65rem;
+    }
+    .modal-cards-grid.grid-5 .card-winner-name {
+      font-size: 1.12rem;
+    }
+
+    .modal-cards-grid.grid-6 .winner-grid-card,
+    .modal-cards-grid.grid-7 .winner-grid-card,
+    .modal-cards-grid.grid-8 .winner-grid-card,
+    .modal-cards-grid.grid-9 .winner-grid-card,
+    .modal-cards-grid.grid-10 .winner-grid-card {
+      min-height: 95px;
+      padding: 0.65rem 0.55rem;
+    }
+    .modal-cards-grid.grid-6 .card-winner-name,
+    .modal-cards-grid.grid-7 .card-winner-name,
+    .modal-cards-grid.grid-8 .card-winner-name,
+    .modal-cards-grid.grid-9 .card-winner-name,
+    .modal-cards-grid.grid-10 .card-winner-name {
+      font-size: 1.05rem;
+    }
+
+    .modal-footer-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--card-border);
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🎁</div>
+      <div>
+        <h1>Lucky Draw Pro</h1>
+        <p>Aplikasi Cabutan Bertuah Interaktif</p>
+      </div>
+    </div>
+    <div class="top-controls">
+      <button class="btn-icon" id="vipModeBtn" title="Sambung Telefon VIP untuk Top 10" style="border-color: rgba(245, 158, 11, 0.45); color: #fcd34d;">
+        📱 Mod VIP (Telefon)
+      </button>
+      <button class="btn-icon" id="soundToggleBtn" title="Buka/Tutup Bunyi">
+        <span id="soundIcon">🔊</span> <span id="soundText">Bunyi: Hidup</span>
+      </button>
+      <button class="btn-icon" id="fullscreenBtn" title="Skrin Penuh">
+        ⛶ Skrin Penuh
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Bahagian Kiri: Input Peserta & Tetapan -->
+    <aside class="sidebar">
+      <!-- Kad Senarai Peserta -->
+      <section class="card">
+        <div class="card-title">
+          <span>👥 Senarai Peserta</span>
+          <span class="badge" id="participantCountBadge">0 Peserta</span>
+        </div>
+
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+          Masukkan nama (1 nama setiap baris atau salin dari Excel):
+        </p>
+
+        <div class="textarea-wrapper">
+          <textarea id="namesInput" placeholder="Contoh:&#10;Ahmad Faizal&#10;Nurul Huda&#10;Chong Wei Jian&#10;Siti Sarah&#10;Muthusamy"></textarea>
+        </div>
+
+        <div class="input-actions">
+          <button class="btn btn-secondary" id="sampleBtn" title="Masukkan data contoh">
+            🪄 Isi Contoh
+          </button>
+          <label class="btn btn-secondary" style="cursor: pointer;">
+            📂 Muat Naik (.txt)
+            <input type="file" id="fileInput" accept=".txt,.csv" style="display: none;">
+          </label>
+          <button class="btn btn-danger-outline" id="clearBtn" title="Kosongkan senarai">
+            🗑️ Kosongkan
+          </button>
+        </div>
+      </section>
+
+      <!-- Kad Tetapan Cabutan -->
+      <section class="card">
+        <div class="card-title">
+          <span>⚙️ Tetapan Cabutan</span>
+        </div>
+
+        <div class="form-group">
+          <label for="drawBatchCount">Bilangan Pemenang Setiap Cabutan:</label>
+          <select id="drawBatchCount">
+            <option value="1" selected>1 Pemenang</option>
+            <option value="2">2 Pemenang</option>
+            <option value="3">3 Pemenang</option>
+            <option value="5">5 Pemenang</option>
+            <option value="10">10 Pemenang</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="drawDuration">Kelajuan / Tempoh Animasi:</label>
+          <select id="drawDuration">
+            <option value="3000">Pantas (3 saat)</option>
+            <option value="5000" selected>Standard (5 saat) - Disyorkan</option>
+            <option value="8000">Suspens Tinggi (8 saat)</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-top: 0.5rem;">
+          <label class="checkbox-label">
+            <input type="checkbox" id="removeWinnerCheck" checked>
+            <span>Keluarkan pemenang daripada senarai peserta (elak bertindih)</span>
+          </label>
+        </div>
+
+        <!-- Tetapan Sistem Hadiah Bersiri (100 Hadiah) -->
+        <div style="border-top: 1px solid rgba(255,255,255,0.06); padding-top: 0.8rem; margin-top: 0.8rem;">
+          <label class="checkbox-label" style="font-weight: 600; color: #fbbf24;">
+            <input type="checkbox" id="prizeSystemCheck" checked>
+            <span>Aktifkan Sistem Hadiah Bersiri</span>
+          </label>
+
+          <div id="prizeSystemControls" class="prize-settings-box">
+            <div class="form-group" style="margin-bottom: 0.4rem;">
+              <label for="prizeMode">Mod Urutan:</label>
+              <select id="prizeMode">
+                <option value="countdown" selected>Undur (100 ➔ 1) [90 Hadiah, 10 Utama]</option>
+                <option value="countup">Menaik (1 ➔ 100)</option>
+              </select>
+            </div>
+
+            <div class="grid-2-col">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="totalPrizesInput">Jumlah Hadiah:</label>
+                <input type="number" id="totalPrizesInput" value="100" min="1" max="1000">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="grandPrizesInput">Hadiah Utama:</label>
+                <input type="number" id="grandPrizesInput" value="10" min="0" max="100">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="currentPrizeInput">Nombor Hadiah Seterusnya:</label>
+              <div style="display: flex; gap: 0.4rem;">
+                <input type="number" id="currentPrizeInput" value="100" min="1" max="1000" style="flex: 1;">
+                <button class="btn btn-secondary" id="resetPrizeNumBtn" title="Set semula nombor hadiah" style="padding: 0 0.75rem;">
+                  ↺ Reset
+                </button>
+              </div>
+            </div>
+
+            <div class="tip-box" id="prizeTipBox">
+              💡 <strong>Struktur 100 Hadiah:</strong><br>
+              • Hadiah #100 - #11: Hadiah No. 100 - No. 11 (90 hadiah)<br>
+              • Hadiah #10 - #1: <strong>Hadiah Utama</strong> (10 kemuncak)
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Bahagian Kanan: Pentas Cabutan & Sejarah Pemenang -->
+    <section class="stage-section">
+      <!-- Pentas Utama -->
+      <div class="stage-card">
+        <!-- Petunjuk Nombor Hadiah Semasa di Pentas -->
+        <div class="prize-stage-banner regular" id="stagePrizeBanner">
+          <span class="prize-tag-highlight" id="stagePrizeCategory">HADIAH</span>
+          <span id="stagePrizeTitle">Sedang Mencabut: Hadiah No. 100</span>
+        </div>
+
+        <div class="stage-subtitle" id="stageStatus">Sedia Untuk Cabutan Bertuah</div>
+        
+        <div class="display-screen" id="displayScreen">
+          <div class="rolling-name" id="rollingNameDisplay">Tekan 'Cabut Sekarang'</div>
+        </div>
+
+        <div class="draw-btn-container">
+          <button class="btn-draw" id="drawBtn">
+            <span>🎲</span> CABUT SEKARANG!
+          </button>
+        </div>
+      </div>
+
+      <!-- Kad Senarai Pemenang -->
+      <div class="card history-card">
+        <div class="history-header">
+          <div class="card-title" style="margin: 0; padding: 0; border: none;">
+            <span>🏆 Senarai Pemenang Bertuah</span>
+            <span class="badge success" id="winnerCountBadge">0 Pemenang</span>
+          </div>
+
+          <div class="history-actions">
+            <button class="btn btn-excel" id="exportExcelBtn" title="Muat turun fail Microsoft Excel (.xlsx)">
+              📊 Eksport Excel (.xlsx)
+            </button>
+            <button class="btn btn-secondary" id="exportCsvBtn" title="Muat turun fail CSV">
+              📥 CSV
+            </button>
+            <button class="btn btn-secondary" id="copyWinnersBtn" title="Salin senarai nama pemenang">
+              📋 Salin
+            </button>
+            <button class="btn btn-danger-outline" id="clearWinnersBtn" title="Padam rekod pemenang">
+              Reset Pemenang
+            </button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 100px;">No. Hadiah</th>
+                <th style="width: 125px;">Kategori</th>
+                <th>Nama Pemenang</th>
+                <th style="width: 110px;">Masa Cabutan</th>
+                <th style="width: 135px; text-align: center;">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="winnersTableBody">
+              <!-- Baris pemenang akan dimasukkan secara dinamik -->
+            </tbody>
+          </table>
+          <div class="empty-state" id="emptyStateMsg">
+            Belum ada cabutan dibuat. Masukkan nama peserta dan tekan 'Cabut Sekarang'!
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Pengumuman Pemenang (Paparan Terus Semua Kad Serentak / Tanpa Perlu Scroll) -->
+  <div class="modal-overlay" id="winnerModal">
+    <div class="modal-box" id="modalBox">
+      <div class="modal-header-section">
+        <div class="modal-icon">🎉</div>
+        <div class="modal-title" id="modalMainTitle">Tahniah Kepada Pemenang!</div>
+        <div class="modal-subtitle-badge" id="modalSubtitleBadge">1 Pemenang Dipilih</div>
+      </div>
+
+      <!-- Paparan Terus Semua Kad Pemenang (1 hingga 10 Serentak) -->
+      <div class="modal-cards-grid" id="modalCardsGrid">
+        <!-- Kad dijana secara automatik melalui JavaScript -->
+      </div>
+
+      <!-- Bar Butang Kawalan -->
+      <div class="modal-footer-section">
+        <button class="btn btn-primary" id="modalCloseBtn" style="padding: 0.75rem 2.5rem; font-size: 1.05rem; box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);">
+          Teruskan Cabutan
+        </button>
+        <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 0.5rem;">
+          Tekan <kbd style="background: rgba(255,255,255,0.1); padding: 0.15rem 0.4rem; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2);">Enter</kbd>, <kbd style="background: rgba(255,255,255,0.1); padding: 0.15rem 0.4rem; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2);">Space</kbd>, atau <kbd style="background: rgba(255,255,255,0.1); padding: 0.15rem 0.4rem; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2);">Esc</kbd> untuk tutup
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tetapan & Sambungan Telefon VIP -->
+  <div class="modal-overlay" id="vipModal">
+    <div class="modal-box modal-size-1" style="border-color: #f59e0b; max-width: 540px;">
+      <div class="modal-header-section">
+        <div class="modal-icon" style="font-size: 2.4rem;">👑</div>
+        <div class="modal-title">Mod VIP Eksklusif (Telefon)</div>
+        <div class="modal-subtitle-badge" id="vipConnBadge">⚪ Menyemak sambungan pelayan...</div>
+      </div>
+
+      <div id="vipServerActiveBox" style="display: none; width: 100%; text-align: left; background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 16px; padding: 1.15rem; margin: 0.5rem 0 1.2rem;">
+        <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem;">
+          <label for="vipRoomInput" style="font-size: 0.82rem; color: #cbd5e1; white-space: nowrap; font-weight: 700;">Kod PIN Bilik:</label>
+          <input type="text" id="vipRoomInput" value="VIP2026" maxlength="20" style="width: 120px; font-size: 0.9rem; font-weight: 800; color: #34d399; background: rgba(0,0,0,0.45); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 6px; padding: 0.35rem 0.55rem; text-align: center;">
+          <span style="font-size: 0.75rem; color: #94a3b8;">(Lindungi akses VIP)</span>
+        </div>
+        <div style="font-size: 0.85rem; color: #cbd5e1; margin-bottom: 0.5rem;">
+          Buka pautan di bawah pada pelayar telefon VIP (Safari / Chrome):
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.9rem;">
+          <input type="text" id="vipUrlInput" readonly value="http://..." style="flex: 1; font-size: 0.98rem; font-weight: 800; color: #fef08a; background: rgba(0,0,0,0.45); border: 1px solid rgba(245,158,11,0.5); border-radius: 8px; padding: 0.55rem 0.75rem; text-align: center;">
+          <button class="btn btn-primary" id="copyVipUrlBtn" style="padding: 0.55rem 1rem; white-space: nowrap;">📋 Salin</button>
+        </div>
+        <div style="font-size: 0.82rem; color: #94a3b8; line-height: 1.55;">
+          <strong>Panduan Pantas:</strong><br>
+          1. Buka pautan di atas pada telefon VIP.<br>
+          2. Jika guna Mod Offline (`.bat`), pastikan Laptop & Telefon pada Wi-Fi/Hotspot yang sama. Jika guna <strong>Netlify</strong>, boleh guna mana-mana rangkaian internet.<br>
+          3. Butang emas VIP akan aktif secara automatik apabila cabutan memasuki <strong>Top 10 (Hadiah Utama)</strong>!
+        </div>
+      </div>
+
+      <div id="vipOfflineNoticeBox" style="display: none; width: 100%; text-align: left; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 16px; padding: 1.15rem; margin: 0.5rem 0 1.2rem;">
+        <div style="font-size: 0.92rem; color: #fca5a5; font-weight: 700; margin-bottom: 0.4rem;">
+          ⚠️ Pelayan Mod VIP Belum Diaktifkan
+        </div>
+        <div style="font-size: 0.84rem; color: #e2e8f0; line-height: 1.55;">
+          Anda sedang membuka fail ini secara terus (<code>file://</code>). Untuk membolehkan telefon VIP menekan butang cabutan:<br><br>
+          1. Tutup tetingkap ini.<br>
+          2. Dwiklik fail <strong><code>Buka_Lucky_Draw_VIP.bat</code></strong> di dalam folder <em>LuckyDrawApp</em>.
+        </div>
+      </div>
+
+      <div class="modal-footer-section">
+        <button class="btn btn-secondary" id="closeVipModalBtn" style="padding: 0.65rem 2rem;">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Aplikasi Cabutan Bertuah Pro &bull; Data disimpan secara automatik dalam pelayar anda.</p>
+  </footer>
+
+  <script>
+    /* ========================================================
+       1. PENGURUSAN DATA & STATE
+       ======================================================== */
+    let participants = [];
+    let winners = [];
+    let isDrawing = false;
+    let soundEnabled = true;
+
+    // DOM Elements
+    const namesInput = document.getElementById('namesInput');
+    const participantCountBadge = document.getElementById('participantCountBadge');
+    const sampleBtn = document.getElementById('sampleBtn');
+    const fileInput = document.getElementById('fileInput');
+    const clearBtn = document.getElementById('clearBtn');
+    const drawBatchCount = document.getElementById('drawBatchCount');
+    const drawDuration = document.getElementById('drawDuration');
+    const removeWinnerCheck = document.getElementById('removeWinnerCheck');
+    const drawBtn = document.getElementById('drawBtn');
+    const stageStatus = document.getElementById('stageStatus');
+    const rollingNameDisplay = document.getElementById('rollingNameDisplay');
+    const displayScreen = document.getElementById('displayScreen');
+    const winnersTableBody = document.getElementById('winnersTableBody');
+    const emptyStateMsg = document.getElementById('emptyStateMsg');
+    const winnerCountBadge = document.getElementById('winnerCountBadge');
+    const copyWinnersBtn = document.getElementById('copyWinnersBtn');
+    const exportExcelBtn = document.getElementById('exportExcelBtn');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const clearWinnersBtn = document.getElementById('clearWinnersBtn');
+    const winnerModal = document.getElementById('winnerModal');
+    const modalBox = document.getElementById('modalBox');
+    const modalMainTitle = document.getElementById('modalMainTitle');
+    const modalSubtitleBadge = document.getElementById('modalSubtitleBadge');
+    const modalCardsGrid = document.getElementById('modalCardsGrid');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const soundIcon = document.getElementById('soundIcon');
+    const soundText = document.getElementById('soundText');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    // Kawalan Sistem Hadiah Bersiri
+    const prizeSystemCheck = document.getElementById('prizeSystemCheck');
+    const prizeSystemControls = document.getElementById('prizeSystemControls');
+    const prizeMode = document.getElementById('prizeMode');
+    const totalPrizesInput = document.getElementById('totalPrizesInput');
+    const grandPrizesInput = document.getElementById('grandPrizesInput');
+    const currentPrizeInput = document.getElementById('currentPrizeInput');
+    const resetPrizeNumBtn = document.getElementById('resetPrizeNumBtn');
+    const prizeTipBox = document.getElementById('prizeTipBox');
+    const stagePrizeBanner = document.getElementById('stagePrizeBanner');
+    const stagePrizeCategory = document.getElementById('stagePrizeCategory');
+    const stagePrizeTitle = document.getElementById('stagePrizeTitle');
+
+    // Senarai Contoh Nama untuk Demo
+    const sampleNames = [
+      "Ahmad Faizal bin Rosli",
+      "Siti Nurhaliza binti Mansor",
+      "Chong Wei Jian",
+      "Nur Hidayah binti Azman",
+      "Muthusamy a/l Subramaniam",
+      "Muhammad Hafizuddin",
+      "Tan Siew Ling",
+      "Farah Adibah binti Johari",
+      "Harith Iskandar bin Razali",
+      "Kavitha a/p Ramesh",
+      "Mohd Amirul Asyraf",
+      "Zainab binti Othman",
+      "Lee Hong Seng",
+      "Anis Syuhada binti Kamarudin",
+      "Suresh a/l Loganathan"
+    ];
+
+    /* ========================================================
+       2. WEB AUDIO API - KESAN BUNYI BEBAS INTERNET
+       ======================================================== */
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // Bunyi Detik (Tick) ketika mengocok nama
+    function playTickSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(450 + Math.random() * 200, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.05);
+      } catch (e) {
+        // fail-safe ignore
+      }
+    }
+
+    // Bunyi Sorakan / Fanfare Kemenangan
+    function playWinSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99]; // C Major arpeggio
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.12, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.6);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.65);
+        });
+      } catch (e) {
+        // fail-safe ignore
+      }
+    }
+
+    // Bunyi Fanfare Megah Khas untuk Hadiah Utama (Grand Prize)
+    function playGrandWinSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const chord = [
+          { f: 261.63, t: 0 },
+          { f: 329.63, t: 0.1 },
+          { f: 392.00, t: 0.2 },
+          { f: 523.25, t: 0.3 },
+          { f: 659.25, t: 0.42 },
+          { f: 783.99, t: 0.54 },
+          { f: 1046.50, t: 0.68 }
+        ];
+        chord.forEach((item) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(item.f, now + item.t);
+          gain.gain.setValueAtTime(0.18, now + item.t);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + item.t + 1.2);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + item.t);
+          osc.stop(now + item.t + 1.25);
+        });
+      } catch (e) {
+        // fail-safe ignore
+      }
+    }
+
+    /* ========================================================
+       3. CONFETTI ENGINE (VANILLA CANVAS)
+       ======================================================== */
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimationId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function triggerConfetti(durationMs = 4000) {
+      confettiParticles = [];
+      const colors = ['#f59e0b', '#ec4899', '#6366f1', '#10b981', '#3b82f6', '#f43f5e', '#fbbf24'];
+      const totalParticles = 180;
+
+      for (let i = 0; i < totalParticles; i++) {
+        confettiParticles.push({
+          x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+          y: canvas.height * 0.4 + (Math.random() - 0.5) * 50,
+          vx: (Math.random() - 0.5) * 16,
+          vy: (Math.random() - 0.8) * 18,
+          size: Math.random() * 8 + 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          opacity: 1
+        });
+      }
+
+      const startTime = performance.now();
+
+      function updateConfetti(now) {
+        const elapsed = now - startTime;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        confettiParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.4; // gravity
+          p.vx *= 0.98;
+          p.rotation += p.vRot;
+
+          if (elapsed > durationMs - 1000) {
+            p.opacity = Math.max(0, 1 - (elapsed - (durationMs - 1000)) / 1000);
+          }
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.opacity;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+
+        if (elapsed < durationMs) {
+          confettiAnimationId = requestAnimationFrame(updateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          confettiParticles = [];
+        }
+      }
+
+      if (confettiAnimationId) cancelAnimationFrame(confettiAnimationId);
+      confettiAnimationId = requestAnimationFrame(updateConfetti);
+    }
+
+    /* ========================================================
+       4. LOGIK PENGURUSAN PESERTA & PENYIMPANAN
+       ======================================================== */
+    function parseNames() {
+      const raw = namesInput.value;
+      participants = raw
+        .split('\n')
+        .map(n => n.trim())
+        .filter(n => n.length > 0);
+      updateParticipantsDisplay();
+      saveToStorage();
+    }
+
+    function setDisplayName(text, isWinner = false) {
+      rollingNameDisplay.textContent = text;
+      const len = text.length;
+      if (len > 36) {
+        rollingNameDisplay.style.fontSize = '1.4rem';
+      } else if (len > 24) {
+        rollingNameDisplay.style.fontSize = '1.75rem';
+      } else {
+        rollingNameDisplay.style.fontSize = '2.2rem';
+      }
+      if (isWinner) {
+        rollingNameDisplay.classList.add('winner-highlight');
+      } else {
+        rollingNameDisplay.classList.remove('winner-highlight');
+      }
+    }
+
+    function isAllPrizesCompleted() {
+      if (!prizeSystemCheck.checked) return false;
+      const mode = prizeMode.value;
+      const total = parseInt(totalPrizesInput.value, 10) || 100;
+      const cur = parseInt(currentPrizeInput.value, 10);
+      if (mode === 'countdown') {
+        return cur <= 0 || (winners.length > 0 && winners.some(w => w.prizeNum === 1));
+      } else {
+        return cur > total || (winners.length > 0 && winners.some(w => w.prizeNum === total));
+      }
+    }
+
+    function updateParticipantsDisplay() {
+      const count = participants.length;
+      participantCountBadge.textContent = `${count} Peserta`;
+
+      const completed = isAllPrizesCompleted();
+
+      if (completed) {
+        drawBtn.disabled = true;
+        drawBtn.classList.add('btn-draw-completed');
+        drawBtn.innerHTML = '<span>🏁</span> CABUTAN TELAH SELESAI';
+        drawBtn.title = 'Semua hadiah (termasuk Hadiah Utama No. 1) telah selesai dicabut.';
+      } else {
+        drawBtn.disabled = count === 0 || isDrawing;
+        drawBtn.classList.remove('btn-draw-completed');
+        drawBtn.innerHTML = '<span>🎲</span> CABUT SEKARANG!';
+        drawBtn.title = '';
+      }
+
+      if (count === 0 && !isDrawing && !completed) {
+        setDisplayName("Sila masukkan nama peserta", false);
+      } else if (!isDrawing && winners.length === 0) {
+        setDisplayName("Tekan 'Cabut Sekarang'", false);
+      }
+    }
+
+    function getPrizeDetails(num) {
+      const isSystemActive = prizeSystemCheck.checked;
+      if (!isSystemActive) {
+        return {
+          prizeNum: num,
+          category: 'Cabutan Bertuah',
+          title: `Cabutan #${num}`,
+          isGrand: false
+        };
+      }
+
+      const mode = prizeMode.value; // 'countdown' or 'countup'
+      const total = parseInt(totalPrizesInput.value, 10) || 100;
+      const grandCount = parseInt(grandPrizesInput.value, 10) || 10;
+
+      let isGrand = false;
+      let category = 'Hadiah';
+      let title = '';
+
+      if (mode === 'countdown') {
+        // Undur dari total (100) hingga 1
+        // Nombor <= grandCount (10 hingga 1) adalah Hadiah Utama
+        if (num <= grandCount && num >= 1) {
+          isGrand = true;
+          category = 'Hadiah Utama';
+          if (num === 1) {
+            title = 'Hadiah Utama Pertama (Grand Prize)';
+          } else if (num === 2) {
+            title = 'Hadiah Utama Ke-2';
+          } else if (num === 3) {
+            title = 'Hadiah Utama Ke-3';
+          } else {
+            title = `Hadiah Utama Ke-${num}`;
+          }
+        } else {
+          isGrand = false;
+          category = 'Hadiah';
+          title = `Hadiah No. ${num}`;
+        }
+      } else {
+        // Menaik dari 1 hingga total
+        const threshold = total - grandCount;
+        if (num > threshold) {
+          isGrand = true;
+          category = 'Hadiah Utama';
+          const rankFromTop = total - num + 1;
+          if (rankFromTop === 1) {
+            title = 'Hadiah Utama Pertama (Grand Prize)';
+          } else {
+            title = `Hadiah Utama Ke-${rankFromTop}`;
+          }
+        } else {
+          isGrand = false;
+          category = 'Hadiah';
+          title = `Hadiah No. ${num}`;
+        }
+      }
+
+      return {
+        prizeNum: num,
+        category,
+        title,
+        isGrand
+      };
+    }
+
+    function updateStagePrizeDisplay() {
+      if (!prizeSystemCheck.checked) {
+        stagePrizeBanner.style.display = 'none';
+        prizeSystemControls.style.display = 'none';
+        return;
+      }
+
+      stagePrizeBanner.style.display = 'inline-flex';
+      prizeSystemControls.style.display = 'flex';
+      const cur = parseInt(currentPrizeInput.value, 10);
+      const completed = isAllPrizesCompleted();
+
+      if (completed) {
+        stagePrizeBanner.className = 'prize-stage-banner grand';
+        stagePrizeCategory.textContent = '👑 SELESAI';
+        stagePrizeTitle.textContent = 'Semua 100 Hadiah Selesai Dicabut!';
+        stageStatus.textContent = '🎊 SEMUA 100 HADIAH SELESAI DICABUT! TAHNIAH KEPADA SEMUA! 🎊';
+      } else {
+        const info = getPrizeDetails(cur);
+        if (info.isGrand) {
+          stagePrizeBanner.className = 'prize-stage-banner grand';
+          stagePrizeCategory.textContent = '🔥 HADIAH UTAMA 🔥';
+          stagePrizeTitle.textContent = `${info.title} (No. ${info.prizeNum})`;
+        } else {
+          stagePrizeBanner.className = 'prize-stage-banner regular';
+          stagePrizeCategory.textContent = 'HADIAH';
+          stagePrizeTitle.textContent = `Sedang Mencabut: Hadiah No. ${info.prizeNum}`;
+        }
+      }
+
+      // Kemaskini teks bantuan struktur hadiah
+      const total = parseInt(totalPrizesInput.value, 10) || 100;
+      const grandCount = parseInt(grandPrizesInput.value, 10) || 10;
+      const regularCount = Math.max(0, total - grandCount);
+      if (prizeMode.value === 'countdown') {
+        prizeTipBox.innerHTML = `💡 <strong>Struktur ${total} Hadiah:</strong><br>
+          • Hadiah #${total} - #${grandCount + 1}: Hadiah No. #${total} - #${grandCount + 1} (${regularCount} hadiah)<br>
+          • Hadiah #${grandCount} - #1: <strong>Hadiah Utama</strong> (${grandCount} kemuncak)`;
+      } else {
+        prizeTipBox.innerHTML = `💡 <strong>Struktur ${total} Hadiah:</strong><br>
+          • Hadiah #1 - #${regularCount}: Hadiah No. #1 - #${regularCount} (${regularCount} hadiah)<br>
+          • Hadiah #${regularCount + 1} - #${total}: <strong>Hadiah Utama</strong> (${grandCount} kemuncak)`;
+      }
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem('luckydraw_participants', namesInput.value);
+        localStorage.setItem('luckydraw_winners', JSON.stringify(winners));
+        localStorage.setItem('luckydraw_remove_winners', removeWinnerCheck.checked);
+        localStorage.setItem('luckydraw_prize_active', prizeSystemCheck.checked);
+        localStorage.setItem('luckydraw_prize_mode', prizeMode.value);
+        localStorage.setItem('luckydraw_total_prizes', totalPrizesInput.value);
+        localStorage.setItem('luckydraw_grand_prizes', grandPrizesInput.value);
+        localStorage.setItem('luckydraw_current_prize', currentPrizeInput.value);
+      } catch (e) {
+        console.warn('Storage save failed:', e);
+      }
+    }
+
+    function loadFromStorage() {
+      try {
+        const savedNames = localStorage.getItem('luckydraw_participants');
+        const savedWinners = localStorage.getItem('luckydraw_winners');
+        const savedRemove = localStorage.getItem('luckydraw_remove_winners');
+        const savedPrizeActive = localStorage.getItem('luckydraw_prize_active');
+        const savedPrizeMode = localStorage.getItem('luckydraw_prize_mode');
+        const savedTotalPrizes = localStorage.getItem('luckydraw_total_prizes');
+        const savedGrandPrizes = localStorage.getItem('luckydraw_grand_prizes');
+        const savedCurrentPrize = localStorage.getItem('luckydraw_current_prize');
+
+        if (savedNames !== null) {
+          namesInput.value = savedNames;
+        }
+        if (savedWinners) {
+          winners = JSON.parse(savedWinners);
+          // Bersihkan sebarang rekod lama yang masih mengandungi perkataan "Hadiah Biasa"
+          winners.forEach(w => {
+            if (w.prizeCategory === 'Hadiah Biasa') w.prizeCategory = 'Hadiah';
+            if (w.prizeTitle && w.prizeTitle.includes('Hadiah Biasa')) {
+              w.prizeTitle = w.prizeTitle.replace(/Hadiah Biasa/g, 'Hadiah');
+            }
+          });
+          renderWinners();
+        }
+        if (savedRemove !== null) {
+          removeWinnerCheck.checked = (savedRemove === 'true');
+        }
+        if (savedPrizeActive !== null) {
+          prizeSystemCheck.checked = (savedPrizeActive === 'true');
+        }
+        if (savedPrizeMode) {
+          prizeMode.value = savedPrizeMode;
+        }
+        if (savedTotalPrizes) {
+          totalPrizesInput.value = savedTotalPrizes;
+        }
+        if (savedGrandPrizes) {
+          grandPrizesInput.value = savedGrandPrizes;
+        }
+        if (savedCurrentPrize) {
+          currentPrizeInput.value = savedCurrentPrize;
+        }
+      } catch (e) {
+        console.warn('Storage load failed:', e);
+      }
+      parseNames();
+      updateStagePrizeDisplay();
+    }
+
+    /* ========================================================
+       5. LOGIK CABUTAN (LUCKY DRAW ENGINE)
+       ======================================================== */
+    function startLuckyDraw() {
+      if (isDrawing || participants.length === 0) return;
+
+      if (isAllPrizesCompleted()) {
+        alert("Cabutan telah tamat! Semua hadiah (termasuk Hadiah Utama No. 1) telah selesai dicabut.");
+        updateParticipantsDisplay();
+        return;
+      }
+
+      const batchCount = parseInt(drawBatchCount.value, 10) || 1;
+      let curPrize = parseInt(currentPrizeInput.value, 10) || 1;
+      let maxPrizesAvailable = participants.length;
+
+      // Sekat bilangan cabutan supaya tidak melebihi baki nombor hadiah (contohnya jika tinggal Hadiah #1 sahaja)
+      if (prizeSystemCheck.checked && prizeMode.value === 'countdown') {
+        maxPrizesAvailable = Math.min(participants.length, Math.max(0, curPrize));
+      }
+
+      const actualDrawCount = Math.min(batchCount, maxPrizesAvailable);
+      if (actualDrawCount <= 0) {
+        updateParticipantsDisplay();
+        return;
+      }
+
+      const duration = parseInt(drawDuration.value, 10) || 5000;
+
+      isDrawing = true;
+      drawBtn.disabled = true;
+      stageStatus.textContent = "⚡ Sedang Mengocok Nama Peserta...";
+      rollingNameDisplay.classList.remove('winner-highlight');
+
+      let startTime = performance.now();
+      let lastTick = 0;
+      let intervalMs = 60; // Initial speed
+
+      function animate(time) {
+        const elapsed = time - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // Slow down smoothly towards the end
+        if (time - lastTick > intervalMs) {
+          const randomIndex = Math.floor(Math.random() * participants.length);
+          setDisplayName(participants[randomIndex], false);
+          playTickSound();
+          lastTick = time;
+
+          // Easing equation to increase interval as it nears the end
+          intervalMs = 60 + Math.pow(progress, 2.5) * 350;
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          finishDraw(actualDrawCount);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    function finishDraw(count) {
+      // Pick randomly
+      const selectedWinners = [];
+      const pool = [...participants];
+      const mode = prizeMode.value;
+      let curPrize = parseInt(currentPrizeInput.value, 10) || 1;
+      let hasGrand = false;
+      const winnersDrawnInfo = [];
+
+      for (let i = 0; i < count; i++) {
+        if (pool.length === 0) break;
+        const randIdx = Math.floor(Math.random() * pool.length);
+        const winnerName = pool.splice(randIdx, 1)[0];
+        selectedWinners.push(winnerName);
+
+        const prizeInfo = getPrizeDetails(curPrize);
+        if (prizeInfo.isGrand) hasGrand = true;
+
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('ms-MY', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const timeStr = now.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+        const record = {
+          name: winnerName,
+          prizeNum: prizeInfo.prizeNum,
+          prizeCategory: prizeInfo.category,
+          prizeTitle: prizeInfo.title,
+          isGrand: prizeInfo.isGrand,
+          date: dateStr,
+          time: timeStr
+        };
+
+        // Buang sebarang rekod lama untuk prizeNum ini jika wujud (fail-safe cabutan semula)
+        const existingIdx = winners.findIndex(w => w.prizeNum === prizeInfo.prizeNum);
+        if (existingIdx !== -1) {
+          winners.splice(existingIdx, 1);
+        }
+
+        winners.unshift(record);
+        winnersDrawnInfo.push(record);
+
+        // Advance current prize number secara pintar: langkau nombor yang sudah pernah dicabut
+        if (mode === 'countdown') {
+          const drawnPrizeNums = new Set(winners.map(w => w.prizeNum));
+          let nextPrize = curPrize - 1;
+          while (nextPrize > 0 && drawnPrizeNums.has(nextPrize)) {
+            nextPrize--;
+          }
+          curPrize = nextPrize;
+        } else {
+          const total = parseInt(totalPrizesInput.value, 10) || 100;
+          const drawnPrizeNums = new Set(winners.map(w => w.prizeNum));
+          let nextPrize = curPrize + 1;
+          while (nextPrize <= total && drawnPrizeNums.has(nextPrize)) {
+            nextPrize++;
+          }
+          curPrize = nextPrize;
+        }
+      }
+
+      currentPrizeInput.value = curPrize;
+      updateStagePrizeDisplay();
+
+      // Keluarkan dari senarai peserta jika tetapan ditanda
+      if (removeWinnerCheck.checked) {
+        participants = participants.filter(name => !selectedWinners.includes(name));
+        namesInput.value = participants.join('\n');
+      }
+
+      // Paparan Pemenang
+      if (winnersDrawnInfo.length === 1) {
+        const single = winnersDrawnInfo[0];
+        setDisplayName(`🎉 ${single.name} 🎉`, true);
+      } else {
+        setDisplayName(`🎉 ${winnersDrawnInfo[0].name} & ${winnersDrawnInfo.length - 1} yang lain 🎉`, true);
+      }
+
+      const completed = isAllPrizesCompleted();
+      if (completed) {
+        stageStatus.textContent = "🎊 SEMUA 100 HADIAH SELESAI DICABUT! TAHNIAH KEPADA SEMUA! 🎊";
+        playGrandWinSound();
+        triggerConfetti(8000);
+      } else if (hasGrand) {
+        stageStatus.textContent = "🔥 TAHNIAH! PEMENANG HADIAH UTAMA TELAH DIPILIH! 🔥";
+        playGrandWinSound();
+        triggerConfetti(7000);
+      } else {
+        stageStatus.textContent = "🏆 TAHNIAH KEPADA PEMENANG!";
+        playWinSound();
+        triggerConfetti(5000);
+      }
+
+      isDrawing = false;
+
+      renderWinners();
+      saveToStorage();
+      updateParticipantsDisplay();
+
+      // Buka Modal Popup
+      showWinnerModal(winnersDrawnInfo);
+    }
+
+    function renderWinners() {
+      winnersTableBody.innerHTML = '';
+      winnerCountBadge.textContent = `${winners.length} Pemenang`;
+
+      if (winners.length === 0) {
+        emptyStateMsg.style.display = 'block';
+        return;
+      }
+
+      emptyStateMsg.style.display = 'none';
+
+      winners.forEach((w, index) => {
+        const tr = document.createElement('tr');
+        const rank = winners.length - index;
+        const numDisplay = w.prizeNum != null ? `#${w.prizeNum}` : `#${rank}`;
+        const isGrand = !!w.isGrand;
+        const numBadge = isGrand 
+          ? `<span class="prize-num-badge grand">${numDisplay}</span>` 
+          : `<span class="prize-num-badge">${numDisplay}</span>`;
+        let catText = w.prizeCategory || (isGrand ? 'Hadiah Utama' : 'Hadiah');
+        if (catText === 'Hadiah Biasa') catText = 'Hadiah';
+        const catBadge = isGrand
+          ? `<span class="badge-prize-grand">⭐ Hadiah Utama</span>`
+          : `<span class="badge-prize-regular">${escapeHtml(catText)}</span>`;
+
+        const redrawBtnHtml = w.prizeNum != null 
+          ? `<button class="btn-redraw" onclick="redrawWinner(${w.prizeNum})" title="Pemenang tidak hadir? Batal & cabut semula Hadiah #${w.prizeNum}">🔄 Cabut Semula</button>`
+          : `<button class="btn-redraw" onclick="redrawWinnerByIndex(${index})" title="Pemenang tidak hadir? Batal & cabut semula">🔄 Cabut Semula</button>`;
+
+        tr.innerHTML = `
+          <td>${numBadge}</td>
+          <td>${catBadge}</td>
+          <td style="font-weight: 600; color: #f8fafc;">${escapeHtml(w.name)}</td>
+          <td style="color: var(--text-muted); font-size: 0.85rem;">${w.time}</td>
+          <td style="text-align: center;">${redrawBtnHtml}</td>
+        `;
+        winnersTableBody.appendChild(tr);
+      });
+    }
+
+    /* ========================================================
+       FUNGSI CABUT SEMULA (RESET NOMBOR BAGI PEMENANG TIDAK HADIR)
+       ======================================================== */
+    function redrawWinner(prizeNum) {
+      if (isDrawing) {
+        alert("Sila tunggu sehingga proses kocokan cabutan selesai.");
+        return;
+      }
+
+      const idx = winners.findIndex(w => w.prizeNum === prizeNum);
+      if (idx === -1) {
+        alert(`Rekod untuk Hadiah #${prizeNum} tidak dijumpai.`);
+        return;
+      }
+
+      const w = winners[idx];
+      const prizeLabel = w.isGrand ? `Hadiah Utama No. ${w.prizeNum}` : `Hadiah No. ${w.prizeNum}`;
+
+      const confirmMsg = 
+        `⚠️ PENGESAHAN PEMENANG TIDAK HADIR\n\n` +
+        `• Pemenang: ${w.name}\n` +
+        `• Hadiah: ${prizeLabel}\n\n` +
+        `Adakah anda pasti mahu membatalkan kemenangan ini dan membuat cabutan semula untuk ${prizeLabel} sahaja?`;
+
+      if (!confirm(confirmMsg)) return;
+
+      // Tanya sama ada mahu masukkan semula nama ke dalam senarai peserta
+      const returnToPool = confirm(
+        `Adakah anda mahu memasukkan semula nama '${w.name}' ke dalam senarai peserta?\n\n` +
+        `• [OK] = Ya, masukkan semula ke dalam senarai cabutan.\n` +
+        `• [Cancel] = Tidak, gugurkan terus (kerana tidak hadir).`
+      );
+
+      if (returnToPool) {
+        if (!participants.includes(w.name)) {
+          participants.push(w.name);
+          namesInput.value = participants.join('\n');
+          parseNames();
+        }
+      }
+
+      // Buang pemenang ini dari senarai pemenang
+      winners.splice(idx, 1);
+
+      // Tetapkan semula giliran nombor hadiah ini
+      if (prizeSystemCheck.checked) {
+        currentPrizeInput.value = w.prizeNum;
+      }
+
+      // Tetapkan bilangan cabutan sekaligus kepada 1 (untuk nombor ini sahaja)
+      drawBatchCount.value = "1";
+
+      // Tutup modal popup jika sedang terbuka
+      if (winnerModal.classList.contains('active')) {
+        winnerModal.classList.remove('active');
+      }
+
+      // Simpan & kemaskini semua paparan
+      saveToStorage();
+      renderWinners();
+      updateStagePrizeDisplay();
+      updateParticipantsDisplay();
+
+      // Makluman status pada pentas
+      stageStatus.textContent = `🔄 Giliran Cabutan Semula: ${prizeLabel}! Tekan 'Cabut Sekarang'.`;
+      setDisplayName(`Cabutan Semula: Hadiah #${w.prizeNum}`, false);
+
+      // Tatal skrin ke pentas cabutan
+      const stageEl = document.querySelector('.stage-section');
+      if (stageEl) {
+        stageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      alert(`✅ Giliran cabutan telah berjaya ditetapkan semula kepada Hadiah #${w.prizeNum} sahaja.\nBilangan cabutan telah ditetapkan kepada 1 pemenang.\n\nSila tekan 'CABUT SEKARANG' untuk memilih pemenang baru!`);
+    }
+
+    function redrawWinnerByIndex(index) {
+      if (isDrawing) return;
+      const w = winners[index];
+      if (!w) return;
+      if (w.prizeNum != null) {
+        redrawWinner(w.prizeNum);
+      } else {
+        if (!confirm(`Batalkan pemenang '${w.name}' dan buat cabutan semula?`)) return;
+        winners.splice(index, 1);
+        drawBatchCount.value = "1";
+        saveToStorage();
+        renderWinners();
+        updateParticipantsDisplay();
+      }
+    }
+
+    window.redrawWinner = redrawWinner;
+    window.redrawWinnerByIndex = redrawWinnerByIndex;
+
+    function showWinnerModal(winnersDrawnInfo) {
+      const list = winnersDrawnInfo || [];
+      const total = list.length;
+      if (total === 0) return;
+
+      // Tajuk Pop-up & Lencana
+      if (total === 1) {
+        modalMainTitle.textContent = "Tahniah Kepada Pemenang!";
+        modalSubtitleBadge.textContent = "1 Pemenang Bertuah Dipilih";
+      } else {
+        modalMainTitle.textContent = "Tahniah Kepada Semua Pemenang!";
+        modalSubtitleBadge.textContent = `${total} Pemenang Dipilih Serentak`;
+      }
+
+      // Tetapkan lebar kotak pop-up mengikut bilangan pemenang
+      modalBox.className = 'modal-box';
+      if (total === 1) modalBox.classList.add('modal-size-1');
+      else if (total === 2) modalBox.classList.add('modal-size-2');
+      else if (total === 3) modalBox.classList.add('modal-size-3');
+      else if (total === 4) modalBox.classList.add('modal-size-4');
+      else if (total === 5) modalBox.classList.add('modal-size-5');
+      else if (total === 6) modalBox.classList.add('modal-size-6');
+      else modalBox.classList.add('modal-size-multi');
+
+      // Tetapkan susunan grid kolum
+      modalCardsGrid.className = 'modal-cards-grid';
+      const gridClass = total <= 10 ? `grid-${total}` : 'grid-10';
+      modalCardsGrid.classList.add(gridClass);
+
+      // Kosongkan dan Jana Kad-kad Pemenang Serentak
+      modalCardsGrid.innerHTML = '';
+
+      list.forEach((w, idx) => {
+        const card = document.createElement('div');
+        card.className = `winner-grid-card ${w.isGrand ? 'grand' : ''}`;
+        card.style.setProperty('--delay', idx);
+
+        const icon = w.isGrand ? '⭐ ' : '🎁 ';
+        let prizeTitle = w.prizeTitle || (w.prizeNum != null ? `Hadiah #${w.prizeNum}` : 'Pemenang');
+        prizeTitle = prizeTitle.replace(/Hadiah Biasa/gi, 'Hadiah');
+
+        // Laraskan saiz tulisan jika nama panjang
+        const nameLen = (w.name || '').length;
+        let fontSizeStyle = '';
+        if (total === 1) {
+          if (nameLen > 36) fontSizeStyle = 'font-size: 1.6rem;';
+          else if (nameLen > 24) fontSizeStyle = 'font-size: 1.95rem;';
+        } else if (total <= 3) {
+          if (nameLen > 30) fontSizeStyle = 'font-size: 1.15rem;';
+          else if (nameLen > 20) fontSizeStyle = 'font-size: 1.35rem;';
+        } else if (total <= 5) {
+          if (nameLen > 25) fontSizeStyle = 'font-size: 0.95rem;';
+        } else {
+          if (nameLen > 25) fontSizeStyle = 'font-size: 0.9rem;';
+        }
+
+        const redrawCardBtn = w.prizeNum != null 
+          ? `<button class="btn-card-redraw" onclick="event.stopPropagation(); redrawWinner(${w.prizeNum});" title="Tandakan Tidak Hadir & Cabut Semula Hadiah #${w.prizeNum}">❌ Tidak Hadir</button>`
+          : '';
+
+        card.innerHTML = `
+          <div class="card-prize-pill">${icon}${escapeHtml(prizeTitle)}</div>
+          <div class="card-winner-name" style="${fontSizeStyle}">${escapeHtml(w.name)}</div>
+          ${redrawCardBtn}
+        `;
+
+        modalCardsGrid.appendChild(card);
+      });
+
+      winnerModal.classList.add('active');
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    /* ========================================================
+       6. EVENT LISTENERS
+       ======================================================== */
+    namesInput.addEventListener('input', parseNames);
+
+    sampleBtn.addEventListener('click', () => {
+      namesInput.value = sampleNames.join('\n');
+      parseNames();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      if (confirm("Adakah anda pasti ingin mengosongkan senarai peserta?")) {
+        namesInput.value = '';
+        parseNames();
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const content = event.target.result;
+        if (namesInput.value.trim().length > 0) {
+          namesInput.value += '\n' + content;
+        } else {
+          namesInput.value = content;
+        }
+        parseNames();
+        fileInput.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    drawBtn.addEventListener('click', startLuckyDraw);
+
+    modalCloseBtn.addEventListener('click', () => {
+      winnerModal.classList.remove('active');
+    });
+
+    winnerModal.addEventListener('click', (e) => {
+      if (e.target === winnerModal) {
+        winnerModal.classList.remove('active');
+      }
+    });
+
+    // Kawalan Papan Kekunci (Keyboard) semasa Pop-up Terbuka (Tutup dengan Space, Enter, atau Esc)
+    window.addEventListener('keydown', (e) => {
+      if (!winnerModal.classList.contains('active')) return;
+      if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') {
+        e.preventDefault();
+        winnerModal.classList.remove('active');
+      }
+    });
+
+    clearWinnersBtn.addEventListener('click', () => {
+      if (winners.length === 0) return;
+      if (confirm("Adakah anda pasti mahu memadamkan semua rekod pemenang bertuah?")) {
+        winners = [];
+        if (confirm("Adakah anda mahu menetapkan semula nombor hadiah ke permulaan juga?")) {
+          if (prizeMode.value === 'countdown') {
+            currentPrizeInput.value = totalPrizesInput.value || 100;
+          } else {
+            currentPrizeInput.value = 1;
+          }
+        }
+        renderWinners();
+        updateStagePrizeDisplay();
+        updateParticipantsDisplay();
+        saveToStorage();
+      }
+    });
+
+    copyWinnersBtn.addEventListener('click', () => {
+      if (winners.length === 0) {
+        alert("Tiada rekod pemenang untuk disalin.");
+        return;
+      }
+      const list = winners.map((w, i) => {
+        const no = w.prizeNum != null ? `#${w.prizeNum}` : `#${winners.length - i}`;
+        let kat = w.prizeCategory || (w.isGrand ? 'Hadiah Utama' : 'Hadiah');
+        if (kat === 'Hadiah Biasa') kat = 'Hadiah';
+        return `${no} [${kat}] ${w.name} (${w.time})`;
+      }).join('\n');
+      navigator.clipboard.writeText(list).then(() => {
+        alert("Senarai pemenang telah berjaya disalin ke papan keratan (clipboard)!");
+      });
+    });
+
+    // Event listeners untuk Tetapan Sistem Hadiah
+    prizeSystemCheck.addEventListener('change', () => {
+      updateStagePrizeDisplay();
+      updateParticipantsDisplay();
+      saveToStorage();
+    });
+
+    prizeMode.addEventListener('change', () => {
+      if (prizeMode.value === 'countdown') {
+        currentPrizeInput.value = totalPrizesInput.value || 100;
+      } else {
+        currentPrizeInput.value = 1;
+      }
+      updateStagePrizeDisplay();
+      updateParticipantsDisplay();
+      saveToStorage();
+    });
+
+    totalPrizesInput.addEventListener('input', () => {
+      updateStagePrizeDisplay();
+      updateParticipantsDisplay();
+      saveToStorage();
+    });
+
+    grandPrizesInput.addEventListener('input', () => {
+      updateStagePrizeDisplay();
+      updateParticipantsDisplay();
+      saveToStorage();
+    });
+
+    currentPrizeInput.addEventListener('input', () => {
+      updateStagePrizeDisplay();
+      updateParticipantsDisplay();
+      saveToStorage();
+    });
+
+    resetPrizeNumBtn.addEventListener('click', () => {
+      if (prizeMode.value === 'countdown') {
+        currentPrizeInput.value = totalPrizesInput.value || 100;
+      } else {
+        currentPrizeInput.value = 1;
+      }
+      updateStagePrizeDisplay();
+      updateParticipantsDisplay();
+      saveToStorage();
+    });
+
+    /* ========================================================
+       6B. PENJANA FAIL MICROSOFT EXCEL (.xlsx) 100% OFFLINE
+       ======================================================== */
+    const crc32Table = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[i] = c >>> 0;
+      }
+      return table;
+    })();
+
+    function crc32(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = crc32Table[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function createZipUint8Array(files) {
+      const encoder = new TextEncoder();
+      const now = new Date();
+      const dosTime = ((now.getHours() & 0x1F) << 11) | ((now.getMinutes() & 0x3F) << 5) | ((now.getSeconds() >> 1) & 0x1F);
+      const dosDate = (((Math.max(now.getFullYear(), 1980) - 1980) & 0x7F) << 9) | (((now.getMonth() + 1) & 0x0F) << 5) | (now.getDate() & 0x1F);
+
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const file of files) {
+        const nameBytes = encoder.encode(file.name);
+        const dataBytes = typeof file.content === 'string' ? encoder.encode(file.content) : file.content;
+        const crc = crc32(dataBytes);
+        const size = dataBytes.length;
+
+        // Local File Header (30 bytes + filename)
+        const lh = new ArrayBuffer(30 + nameBytes.length);
+        const lhv = new DataView(lh);
+        lhv.setUint32(0, 0x04034b50, true);
+        lhv.setUint16(4, 20, true);          // version needed
+        lhv.setUint16(6, 0x0800, true);      // UTF-8 flag
+        lhv.setUint16(8, 0, true);           // compression: STORE
+        lhv.setUint16(10, dosTime, true);
+        lhv.setUint16(12, dosDate, true);
+        lhv.setUint32(14, crc, true);
+        lhv.setUint32(18, size, true);
+        lhv.setUint32(22, size, true);
+        lhv.setUint16(26, nameBytes.length, true);
+        lhv.setUint16(28, 0, true);
+        new Uint8Array(lh, 30).set(nameBytes);
+
+        localParts.push(new Uint8Array(lh), dataBytes);
+
+        // Central Directory Header (46 bytes + filename)
+        const ch = new ArrayBuffer(46 + nameBytes.length);
+        const chv = new DataView(ch);
+        chv.setUint32(0, 0x02014b50, true);
+        chv.setUint16(4, 20, true);          // version made by
+        chv.setUint16(6, 20, true);          // version needed
+        chv.setUint16(8, 0x0800, true);      // UTF-8 flag
+        chv.setUint16(10, 0, true);          // compression: STORE
+        chv.setUint16(12, dosTime, true);
+        chv.setUint16(14, dosDate, true);
+        chv.setUint32(16, crc, true);
+        chv.setUint32(20, size, true);
+        chv.setUint32(24, size, true);
+        chv.setUint16(28, nameBytes.length, true);
+        chv.setUint16(30, 0, true);
+        chv.setUint16(32, 0, true);
+        chv.setUint16(34, 0, true);
+        chv.setUint16(36, 0, true);
+        chv.setUint32(38, 0, true);
+        chv.setUint32(42, offset, true);
+        new Uint8Array(ch, 46).set(nameBytes);
+
+        centralParts.push(new Uint8Array(ch));
+        offset += lh.byteLength + size;
+      }
+
+      const centralSize = centralParts.reduce((sum, p) => sum + p.byteLength, 0);
+
+      // End of Central Directory Record (22 bytes)
+      const eocd = new ArrayBuffer(22);
+      const eocdv = new DataView(eocd);
+      eocdv.setUint32(0, 0x06054b50, true);
+      eocdv.setUint16(4, 0, true);
+      eocdv.setUint16(6, 0, true);
+      eocdv.setUint16(8, files.length, true);
+      eocdv.setUint16(10, files.length, true);
+      eocdv.setUint32(12, centralSize, true);
+      eocdv.setUint32(16, offset, true);
+      eocdv.setUint16(20, 0, true);
+
+      const totalSize = offset + centralSize + 22;
+      const out = new Uint8Array(totalSize);
+      let pos = 0;
+      for (const p of localParts) { out.set(p, pos); pos += p.byteLength; }
+      for (const p of centralParts) { out.set(p, pos); pos += p.byteLength; }
+      out.set(new Uint8Array(eocd), pos);
+      return out;
+    }
+
+    function escapeXml(str) {
+      return String(str)
+        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function buildXlsxBlob(winnersList) {
+      const todayFallback = new Date().toLocaleDateString('ms-MY', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      // Susun mengikut urutan nombor hadiah (100 -> 1 untuk undur, atau 1 -> 100 untuk menaik)
+      const ordered = [...winnersList].sort((a, b) => {
+        if (a.prizeNum != null && b.prizeNum != null) {
+          return prizeMode.value === 'countup' ? a.prizeNum - b.prizeNum : b.prizeNum - a.prizeNum;
+        }
+        return 0;
+      });
+      const maxNameLen = Math.min(60, Math.max(30, ...ordered.map(w => (w.name || '').length + 6)));
+
+      const rowsXml = [];
+      // Baris Tajuk (Header)
+      rowsXml.push(
+        `<row r="1" ht="24" customHeight="1">` +
+        `<c r="A1" t="inlineStr" s="1"><is><t>No. Hadiah</t></is></c>` +
+        `<c r="B1" t="inlineStr" s="1"><is><t>Kategori Hadiah</t></is></c>` +
+        `<c r="C1" t="inlineStr" s="1"><is><t>Nama Pemenang</t></is></c>` +
+        `<c r="D1" t="inlineStr" s="1"><is><t>Tarikh</t></is></c>` +
+        `<c r="E1" t="inlineStr" s="1"><is><t>Masa Cabutan</t></is></c>` +
+        `</row>`
+      );
+
+      ordered.forEach((w, idx) => {
+        const r = idx + 2;
+        const noHadiah = escapeXml(w.prizeNum != null ? `#${w.prizeNum}` : `#${idx + 1}`);
+        let rawKat = w.prizeCategory || (w.isGrand ? 'Hadiah Utama' : 'Hadiah');
+        if (rawKat === 'Hadiah Biasa') rawKat = 'Hadiah';
+        const kat = escapeXml(rawKat);
+        const nama = escapeXml(w.name || '');
+        const tarikh = escapeXml(w.date || todayFallback);
+        const masa = escapeXml(w.time || '');
+        rowsXml.push(
+          `<row r="${r}" ht="20" customHeight="1">` +
+          `<c r="A${r}" t="inlineStr" s="3"><is><t>${noHadiah}</t></is></c>` +
+          `<c r="B${r}" t="inlineStr" s="3"><is><t>${kat}</t></is></c>` +
+          `<c r="C${r}" t="inlineStr" s="2"><is><t>${nama}</t></is></c>` +
+          `<c r="D${r}" t="inlineStr" s="3"><is><t>${tarikh}</t></is></c>` +
+          `<c r="E${r}" t="inlineStr" s="3"><is><t>${masa}</t></is></c>` +
+          `</row>`
+        );
+      });
+
+      const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+
+      const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+      const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Senarai Pemenang" sheetId="1" r:id="rId1"/>
+  </sheets>
+</workbook>`;
+
+      const workbookRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+      const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="2">
+    <font><sz val="11"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="3">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF1E293B"/><bgColor indexed="64"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFCBD5E1"/></left>
+      <right style="thin"><color rgb="FFCBD5E1"/></right>
+      <top style="thin"><color rgb="FFCBD5E1"/></top>
+      <bottom style="thin"><color rgb="FFCBD5E1"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+  </cellStyleXfs>
+  <cellXfs count="4">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center"/>
+    </xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="left" vertical="center"/>
+    </xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center"/>
+    </xf>
+  </cellXfs>
+</styleSheet>`;
+
+      const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cols>
+    <col min="1" max="1" width="14" customWidth="1"/>
+    <col min="2" max="2" width="20" customWidth="1"/>
+    <col min="3" max="3" width="${maxNameLen}" customWidth="1"/>
+    <col min="4" max="4" width="16" customWidth="1"/>
+    <col min="5" max="5" width="16" customWidth="1"/>
+  </cols>
+  <sheetData>
+    ${rowsXml.join('\n    ')}
+  </sheetData>
+</worksheet>`;
+
+      const zipBytes = createZipUint8Array([
+        { name: '[Content_Types].xml', content: contentTypesXml },
+        { name: '_rels/.rels', content: relsXml },
+        { name: 'xl/workbook.xml', content: workbookXml },
+        { name: 'xl/_rels/workbook.xml.rels', content: workbookRelsXml },
+        { name: 'xl/styles.xml', content: stylesXml },
+        { name: 'xl/worksheets/sheet1.xml', content: sheetXml }
+      ]);
+
+      return new Blob([zipBytes], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+    }
+
+    exportExcelBtn.addEventListener('click', () => {
+      if (winners.length === 0) {
+        alert("Tiada rekod pemenang untuk dieksport ke Excel.");
+        return;
+      }
+      const blob = buildXlsxBlob(winners);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Pemenang_Cabutan_Bertuah_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    exportCsvBtn.addEventListener('click', () => {
+      if (winners.length === 0) {
+        alert("Tiada rekod pemenang untuk dieksport.");
+        return;
+      }
+      const todayFallback = new Date().toLocaleDateString('ms-MY', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      // Susun mengikut urutan nombor hadiah
+      const ordered = [...winners].sort((a, b) => {
+        if (a.prizeNum != null && b.prizeNum != null) {
+          return prizeMode.value === 'countup' ? a.prizeNum - b.prizeNum : b.prizeNum - a.prizeNum;
+        }
+        return 0;
+      });
+      let csv = "No. Hadiah,Kategori Hadiah,Nama Pemenang,Tarikh,Masa Cabutan\n";
+      ordered.forEach((w, i) => {
+        const no = w.prizeNum != null ? `#${w.prizeNum}` : `#${i + 1}`;
+        let kat = w.prizeCategory || (w.isGrand ? 'Hadiah Utama' : 'Hadiah');
+        if (kat === 'Hadiah Biasa') kat = 'Hadiah';
+        csv += `"${no}","${kat}","${(w.name || '').replace(/"/g, '""')}","${w.date || todayFallback}","${w.time || ''}"\n`;
+      });
+      const blob = new Blob(["\ufeff" + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Pemenang_Cabutan_Bertuah_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    removeWinnerCheck.addEventListener('change', saveToStorage);
+
+    // Kawalan Bunyi
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+      soundText.textContent = soundEnabled ? 'Bunyi: Hidup' : 'Bunyi: Padam';
+    });
+
+    // Skrin Penuh
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => {
+          console.warn("Fullscreen request error:", err);
+        });
+        fullscreenBtn.textContent = '✕ Keluar Skrin Penuh';
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+          fullscreenBtn.textContent = '⛶ Skrin Penuh';
+        }
+      }
+    });
+
+    /* ========================================================
+       8. KAWALAN MOD VIP (SAMBUNGAN TELEFON PINTAR TOP 10)
+       ======================================================== */
+    const vipModeBtn = document.getElementById('vipModeBtn');
+    const vipModal = document.getElementById('vipModal');
+    const vipConnBadge = document.getElementById('vipConnBadge');
+    const vipServerActiveBox = document.getElementById('vipServerActiveBox');
+    const vipOfflineNoticeBox = document.getElementById('vipOfflineNoticeBox');
+    const vipUrlInput = document.getElementById('vipUrlInput');
+    const vipRoomInput = document.getElementById('vipRoomInput');
+    const copyVipUrlBtn = document.getElementById('copyVipUrlBtn');
+    const closeVipModalBtn = document.getElementById('closeVipModalBtn');
+
+    const isVipServerMode = window.location.protocol.startsWith('http');
+    const isRemoteCloudHost = isVipServerMode && !['localhost', '127.0.0.1'].includes(window.location.hostname) && !window.location.hostname.startsWith('192.168.') && !window.location.hostname.startsWith('10.');
+    let lastHandledVipTrigger = null;
+    let lastSyncedSnapshot = '';
+    let lastSyncedTime = 0;
+
+    function getVipRoomCode() {
+      const val = (vipRoomInput.value || 'VIP2026').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20);
+      return val || 'VIP2026';
+    }
+
+    const savedRoom = localStorage.getItem('luckydraw_vip_room');
+    if (savedRoom) vipRoomInput.value = savedRoom;
+
+    vipRoomInput.addEventListener('input', () => {
+      const clean = getVipRoomCode();
+      localStorage.setItem('luckydraw_vip_room', clean);
+      lastSyncedSnapshot = '';
+      lastHandledVipTrigger = null;
+      refreshVipInfoUrl();
+      syncVipState(true);
+    });
+
+    async function refreshVipInfoUrl() {
+      const room = encodeURIComponent(getVipRoomCode());
+      try {
+        const res = await fetch(`/api/info?room=${room}`, { cache: 'no-store' });
+        const info = await res.json();
+        vipUrlInput.value = info.vipUrl || `${window.location.origin}/vip?room=${room}`;
+      } catch (e) {
+        vipUrlInput.value = `${window.location.origin}/vip?room=${room}`;
+      }
+    }
+
+    async function syncVipState(force = false) {
+      if (!isVipServerMode) return;
+      try {
+        const cur = parseInt(currentPrizeInput.value, 10) || 1;
+        const info = getPrizeDetails(cur);
+        const completed = isAllPrizesCompleted();
+        const latestWinner = winners.length > 0 ? {
+          name: winners[0].name,
+          prizeNum: winners[0].prizeNum
+        } : null;
+
+        const payloadObj = {
+          isGrand: !!info.isGrand,
+          isDrawing: !!isDrawing,
+          isCompleted: !!completed,
+          currentPrizeNum: cur,
+          prizeTitle: info.title,
+          prizeCategory: info.category,
+          lastWinner: latestWinner,
+          totalWinners: winners.length,
+          prizeSystemActive: !!prizeSystemCheck.checked
+        };
+        const snapshot = JSON.stringify(payloadObj);
+        const now = Date.now();
+        if (!force && snapshot === lastSyncedSnapshot && (now - lastSyncedTime) < 5000) {
+          return;
+        }
+        lastSyncedSnapshot = snapshot;
+        lastSyncedTime = now;
+
+        const room = encodeURIComponent(getVipRoomCode());
+        await fetch(`/api/state?room=${room}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: snapshot
+        });
+      } catch (e) {
+        // Abaikan jika pelayan sementara sibuk
+      }
+    }
+
+    async function pollVipTrigger() {
+      if (!isVipServerMode) return;
+      try {
+        const room = encodeURIComponent(getVipRoomCode());
+        const res = await fetch(`/api/poll-trigger?room=${room}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        // Kemaskini status sambungan telefon VIP
+        if (data.vipConnected) {
+          vipModeBtn.innerHTML = '🟢 VIP Bersambung';
+          vipConnBadge.textContent = '🟢 Telefon VIP Telah Bersambung!';
+          vipConnBadge.style.background = 'rgba(16, 185, 129, 0.2)';
+          vipConnBadge.style.color = '#34d399';
+          vipConnBadge.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+        } else {
+          vipModeBtn.innerHTML = '📱 Mod VIP (Telefon)';
+          vipConnBadge.textContent = '🟡 Pelayan Aktif • Menunggu Telefon VIP...';
+          vipConnBadge.style.background = 'rgba(245, 158, 11, 0.15)';
+          vipConnBadge.style.color = '#fcd34d';
+          vipConnBadge.style.borderColor = 'rgba(245, 158, 11, 0.35)';
+        }
+
+        if (lastHandledVipTrigger === null) {
+          lastHandledVipTrigger = data.triggerId;
+          return;
+        }
+
+        if (data.triggerId > lastHandledVipTrigger) {
+          lastHandledVipTrigger = data.triggerId;
+          if (winnerModal.classList.contains('active')) {
+            winnerModal.classList.remove('active');
+          }
+          if (vipModal.classList.contains('active')) {
+            vipModal.classList.remove('active');
+          }
+          if (!isDrawing && !isAllPrizesCompleted() && participants.length > 0) {
+            startLuckyDraw();
+            syncVipState(true);
+          }
+        }
+      } catch (e) {
+        // Abaikan ralat rangkaian sementara
+      }
+    }
+
+    vipModeBtn.addEventListener('click', async () => {
+      if (!isVipServerMode) {
+        vipConnBadge.textContent = '🔴 Pelayan Mod VIP Tidak Aktif';
+        vipConnBadge.style.background = 'rgba(239, 68, 68, 0.15)';
+        vipConnBadge.style.color = '#fca5a5';
+        vipServerActiveBox.style.display = 'none';
+        vipOfflineNoticeBox.style.display = 'block';
+        vipModal.classList.add('active');
+        return;
+      }
+
+      vipServerActiveBox.style.display = 'block';
+      vipOfflineNoticeBox.style.display = 'none';
+      vipModal.classList.add('active');
+      await refreshVipInfoUrl();
+    });
+
+    copyVipUrlBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(vipUrlInput.value).then(() => {
+        copyVipUrlBtn.textContent = '✅ Disalin!';
+        setTimeout(() => { copyVipUrlBtn.textContent = '📋 Salin'; }, 2000);
+      });
+    });
+
+    closeVipModalBtn.addEventListener('click', () => {
+      vipModal.classList.remove('active');
+    });
+
+    vipModal.addEventListener('click', (e) => {
+      if (e.target === vipModal) {
+        vipModal.classList.remove('active');
+      }
+    });
+
+    // Mulakan data dari simpanan setempat
+    loadFromStorage();
+
+    if (isVipServerMode) {
+      syncVipState(true);
+      pollVipTrigger();
+      setInterval(() => syncVipState(false), isRemoteCloudHost ? 1200 : 600);
+      setInterval(pollVipTrigger, isRemoteCloudHost ? 1000 : 300);
+    }
+  </script>
+</body>
+</html>

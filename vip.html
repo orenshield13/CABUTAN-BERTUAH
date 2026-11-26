@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Panel VIP Eksklusif — Cabutan Bertuah</title>
+  <style>
+    :root {
+      --gold-light: #fef08a;
+      --gold-mid: #f59e0b;
+      --gold-dark: #b45309;
+      --bg-obsidian: #060913;
+      --bg-royal: #111827;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #2a1b05 0%, #0f172a 45%, #05070e 100%);
+      color: var(--text-main);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1.25rem 1rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Cahaya Latar Emas Halus */
+    .ambient-glow {
+      position: fixed;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .vip-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.1rem;
+      flex: 1;
+      justify-content: center;
+    }
+
+    /* Header Eksklusif VIP */
+    .vip-header {
+      text-align: center;
+      width: 100%;
+    }
+
+    .vip-crown {
+      font-size: 2.6rem;
+      line-height: 1;
+      margin-bottom: 0.35rem;
+      filter: drop-shadow(0 0 18px rgba(245, 158, 11, 0.6));
+      animation: floatCrown 3s ease-in-out infinite;
+    }
+
+    @keyframes floatCrown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .vip-brand {
+      font-size: 0.78rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold-mid);
+      font-weight: 800;
+      margin-bottom: 0.2rem;
+    }
+
+    .vip-heading {
+      font-size: 1.45rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 0%, #fef08a 50%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.03em;
+    }
+
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.55rem;
+      padding: 0.28rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .conn-pill.offline {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .conn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    /* Kad Hadiah Semasa */
+    .prize-card {
+      width: 100%;
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.95));
+      border: 1.5px solid rgba(245, 158, 11, 0.35);
+      border-radius: 20px;
+      padding: 1.1rem 1.25rem;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: all 0.3s ease;
+    }
+
+    .prize-card.grand-active {
+      background: linear-gradient(145deg, rgba(120, 53, 15, 0.45), rgba(15, 23, 42, 0.95));
+      border: 2px solid #f59e0b;
+      box-shadow: 0 0 32px rgba(245, 158, 11, 0.3), inset 0 0 20px rgba(245, 158, 11, 0.12);
+    }
+
+    .prize-tag {
+      display: inline-block;
+      padding: 0.25rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      margin-bottom: 0.5rem;
+    }
+
+    .prize-card.grand-active .prize-tag {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      border-color: #fef08a;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+    }
+
+    .prize-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .prize-card.grand-active .prize-name {
+      color: var(--gold-light);
+      text-shadow: 0 0 15px rgba(245, 158, 11, 0.5);
+    }
+
+    /* Butang Taktil Emas 3D VIP */
+    .vip-button-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0.5rem 0;
+      position: relative;
+    }
+
+    .vip-ring-pulse {
+      position: absolute;
+      width: 225px;
+      height: 225px;
+      border-radius: 50%;
+      border: 2px solid rgba(245, 158, 11, 0.45);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .vip-ring-pulse.active {
+      animation: goldRingPulse 2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+    }
+
+    @keyframes goldRingPulse {
+      0% { transform: scale(0.92); opacity: 0.85; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+
+    .vip-draw-btn {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      border: 4px solid #fef08a;
+      background: radial-gradient(circle at 30% 25%, #fde047 0%, #f59e0b 45%, #b45309 100%);
+      color: #1e1b4b;
+      font-family: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      box-shadow:
+        0 14px 35px rgba(245, 158, 11, 0.5),
+        0 6px 0 #78350f,
+        inset 0 4px 12px rgba(255, 255, 255, 0.65);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.2s ease;
+      outline: none;
+    }
+
+    .vip-draw-btn:active:not(:disabled) {
+      transform: translateY(6px) scale(0.97);
+      box-shadow:
+        0 6px 20px rgba(245, 158, 11, 0.45),
+        0 0 0 #78350f,
+        inset 0 4px 15px rgba(0, 0, 0, 0.25);
+    }
+
+    .vip-draw-btn .btn-icon {
+      font-size: 2.6rem;
+      line-height: 1;
+    }
+
+    .vip-draw-btn .btn-label {
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.2;
+      padding: 0 1rem;
+      text-align: center;
+    }
+
+    .vip-draw-btn:disabled {
+      cursor: not-allowed;
+      background: radial-gradient(circle at 30% 25%, #334155 0%, #1e293b 65%, #0f172a 100%);
+      border-color: rgba(148, 163, 184, 0.35);
+      color: #94a3b8;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), inset 0 2px 6px rgba(255, 255, 255, 0.1);
+    }
+
+    .vip-draw-btn.drawing-state {
+      background: radial-gradient(circle at 30% 25%, #fbbf24 0%, #d97706 65%, #78350f 100%);
+      border-color: #fef08a;
+      color: #ffffff;
+      animation: spinGlow 1s linear infinite alternate;
+    }
+
+    @keyframes spinGlow {
+      0% { box-shadow: 0 0 25px rgba(245, 158, 11, 0.5); }
+      100% { box-shadow: 0 0 50px rgba(254, 240, 138, 0.85); }
+    }
+
+    .status-hint {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      text-align: center;
+      min-height: 2.4em;
+      line-height: 1.4;
+      padding: 0 0.5rem;
+    }
+
+    .status-hint.ready {
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    /* Paparan Pemenang Terkini di Telefon VIP */
+    .winner-reveal-box {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(234, 88, 12, 0.16));
+      border: 1.5px solid rgba(245, 158, 11, 0.55);
+      border-radius: 16px;
+      padding: 0.9rem 1rem;
+      text-align: center;
+      display: none;
+      animation: popUp 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .winner-reveal-box.show {
+      display: block;
+    }
+
+    @keyframes popUp {
+      0% { opacity: 0; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .winner-reveal-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #fbbf24;
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+    }
+
+    .winner-reveal-name {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    /* Footer & Mod Ujian */
+    .vip-footer {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .test-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+    }
+
+    .test-toggle input {
+      accent-color: var(--gold-mid);
+      width: 15px;
+      height: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow"></div>
+
+  <div class="vip-container">
+    <header class="vip-header">
+      <div class="vip-crown">👑</div>
+      <div class="vip-brand">Cabutan Bertuah Eksklusif</div>
+      <h1 class="vip-heading">Panel Kawalan VIP</h1>
+      <div class="conn-pill offline" id="connPill">
+        <span class="conn-dot"></span>
+        <span id="connText">Menyambung ke Pentas...</span>
+      </div>
+    </header>
+
+    <div class="prize-card" id="prizeCard">
+      <div class="prize-tag" id="prizeTag">MENUNGGU PENTAS</div>
+      <div class="prize-name" id="prizeName">Memuatkan maklumat hadiah...</div>
+    </div>
+
+    <div class="vip-button-stage">
+      <div class="vip-ring-pulse" id="ringPulse"></div>
+      <button class="vip-draw-btn" id="vipDrawBtn" disabled>
+        <span class="btn-icon" id="btnIcon">⏳</span>
+        <span class="btn-label" id="btnLabel">MENUNGGU TOP 10</span>
+      </button>
+    </div>
+
+    <div class="status-hint" id="statusHint">
+      Butang VIP akan aktif secara automatik apabila acara tiba ke Hadiah Utama (Top 10).
+    </div>
+
+    <div class="winner-reveal-box" id="winnerRevealBox">
+      <div class="winner-reveal-label" id="winnerRevealLabel">🎉 PEMENANG DIPILIH 🎉</div>
+      <div class="winner-reveal-name" id="winnerRevealName">-</div>
+    </div>
+  </div>
+
+  <footer class="vip-footer">
+    <label class="test-toggle" title="Aktifkan butang walaupun belum sampai Top 10 (untuk raptai/ujian)">
+      <input type="checkbox" id="forceTestCheck">
+      <span>Mod Raptai / Ujian (Benarkan tekan sebelum Top 10)</span>
+    </label>
+  </footer>
+
+  <script>
+    const connPill = document.getElementById('connPill');
+    const connText = document.getElementById('connText');
+    const prizeCard = document.getElementById('prizeCard');
+    const prizeTag = document.getElementById('prizeTag');
+    const prizeName = document.getElementById('prizeName');
+    const ringPulse = document.getElementById('ringPulse');
+    const vipDrawBtn = document.getElementById('vipDrawBtn');
+    const btnIcon = document.getElementById('btnIcon');
+    const btnLabel = document.getElementById('btnLabel');
+    const statusHint = document.getElementById('statusHint');
+    const winnerRevealBox = document.getElementById('winnerRevealBox');
+    const winnerRevealLabel = document.getElementById('winnerRevealLabel');
+    const winnerRevealName = document.getElementById('winnerRevealName');
+    const forceTestCheck = document.getElementById('forceTestCheck');
+
+    let currentState = null;
+    let isSubmitting = false;
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomCode = encodeURIComponent((urlParams.get('room') || 'VIP2026').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20) || 'VIP2026');
+    const isRemoteCloudHost = !['localhost', '127.0.0.1'].includes(window.location.hostname) && !window.location.hostname.startsWith('192.168.') && !window.location.hostname.startsWith('10.');
+
+    function updateUI(state) {
+      currentState = state;
+      const forceTest = forceTestCheck.checked;
+
+      // Status sambungan
+      connPill.classList.remove('offline');
+      connText.textContent = 'Disambung ke Pentas Utama';
+
+      // Paparan Hadiah Semasa
+      if (state.isCompleted) {
+        prizeCard.classList.add('grand-active');
+        prizeTag.textContent = '👑 ACARA SELESAI';
+        prizeName.textContent = 'Semua Hadiah Utama Telah Dicabut';
+      } else if (state.isGrand) {
+        prizeCard.classList.add('grand-active');
+        prizeTag.textContent = '🔥 TOP 10 • HADIAH UTAMA 🔥';
+        prizeName.textContent = `${state.prizeTitle} (No. ${state.currentPrizeNum})`;
+      } else {
+        prizeCard.classList.remove('grand-active');
+        prizeTag.textContent = 'GILIRAN SEMASA';
+        prizeName.textContent = state.prizeSystemActive
+          ? `Hadiah No. ${state.currentPrizeNum}`
+          : 'Cabutan Biasa';
+      }
+
+      // Paparan Pemenang Terkini
+      if (state.lastWinner && state.lastWinner.name) {
+        winnerRevealBox.classList.add('show');
+        const pLabel = state.lastWinner.prizeNum != null ? `Hadiah #${state.lastWinner.prizeNum}` : 'Pemenang';
+        winnerRevealLabel.textContent = `🎉 PEMENANG ${pLabel.toUpperCase()} 🎉`;
+        winnerRevealName.textContent = state.lastWinner.name;
+      } else {
+        winnerRevealBox.classList.remove('show');
+      }
+
+      // Kawalan Butang VIP
+      vipDrawBtn.classList.remove('drawing-state');
+
+      if (state.isCompleted) {
+        vipDrawBtn.disabled = true;
+        ringPulse.classList.remove('active');
+        btnIcon.textContent = '🏁';
+        btnLabel.textContent = 'CABUTAN SELESAI';
+        statusHint.className = 'status-hint';
+        statusHint.textContent = 'Terima kasih! Semua hadiah utama telah selesai dicabut.';
+      } else if (state.isDrawing || isSubmitting) {
+        vipDrawBtn.disabled = true;
+        vipDrawBtn.classList.add('drawing-state');
+        ringPulse.classList.remove('active');
+        btnIcon.textContent = '⚡';
+        btnLabel.textContent = 'SEDANG MENGOCOK...';
+        statusHint.className = 'status-hint ready';
+        statusHint.textContent = 'Sila lihat skrin utama pentas...';
+      } else if (state.isGrand || forceTest) {
+        vipDrawBtn.disabled = false;
+        ringPulse.classList.add('active');
+        btnIcon.textContent = '👑';
+        btnLabel.textContent = 'TEKAN UNTUK CABUT';
+        statusHint.className = 'status-hint ready';
+        statusHint.textContent = state.isGrand
+          ? 'Sedia! VIP boleh menekan butang emas ini untuk mencabut pemenang.'
+          : 'Mod Raptai Aktif: Butang boleh ditekan untuk ujian.';
+      } else {
+        vipDrawBtn.disabled = true;
+        ringPulse.classList.remove('active');
+        btnIcon.textContent = '⏳';
+        btnLabel.textContent = 'MENUNGGU TOP 10';
+        statusHint.className = 'status-hint';
+        statusHint.textContent = `Acara kini di Hadiah No. ${state.currentPrizeNum}. Butang VIP akan menyala secara automatik apabila tiba ke Top 10.`;
+      }
+    }
+
+    async function pollState() {
+      try {
+        const res = await fetch(`/api/state?role=vip&room=${roomCode}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        updateUI(data);
+      } catch (e) {
+        connPill.classList.add('offline');
+        connText.textContent = 'Terputus Sambungan ke Pentas';
+      }
+    }
+
+    vipDrawBtn.addEventListener('click', async () => {
+      if (vipDrawBtn.disabled || isSubmitting) return;
+      isSubmitting = true;
+
+      if (navigator.vibrate) {
+        navigator.vibrate([60, 40, 120]);
+      }
+
+      if (currentState) updateUI(currentState);
+
+      try {
+        const res = await fetch(`/api/vip-draw?room=${roomCode}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ forceTest: forceTestCheck.checked })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          alert(data.reason || 'Tidak dapat memulakan cabutan.');
+        }
+      } catch (e) {
+        alert('Gagal berhubung dengan komputer pentas. Sila pastikan sambungan internet atau Wi-Fi aktif.');
+      } finally {
+        setTimeout(() => {
+          isSubmitting = false;
+          pollState();
+        }, 500);
+      }
+    });
+
+    forceTestCheck.addEventListener('change', () => {
+      if (currentState) updateUI(currentState);
+    });
+
+    pollState();
+    setInterval(pollState, isRemoteCloudHost ? 900 : 400);
+  </script>
+</body>
+</html>
