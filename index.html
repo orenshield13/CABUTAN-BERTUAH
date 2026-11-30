@@ -568,8 +568,66 @@
 
     .draw-btn-container {
       display: flex;
+      flex-direction: column;
+      align-items: center;
       justify-content: center;
-      gap: 1rem;
+      gap: 0.75rem;
+    }
+
+    .btn-bonus-draw {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.35));
+      color: #6ee7b7;
+      border: 1.5px solid #10b981;
+      padding: 0.7rem 1.8rem;
+      border-radius: 9999px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .btn-bonus-draw:hover {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.55);
+    }
+
+    .btn-bonus-stop {
+      background: rgba(100, 116, 139, 0.2);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 0.45rem 1.25rem;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-bonus-stop:hover {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    .badge-prize-bonus {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.22));
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 6px;
+      display: inline-block;
     }
 
     .btn-draw {
@@ -1081,7 +1139,7 @@
           </label>
         </div>
 
-        <!-- Tetapan Sistem Hadiah Bersiri (100 Hadiah) -->
+        <!-- Tetapan Sistem Hadiah Bersiri -->
         <div style="border-top: 1px solid rgba(255,255,255,0.06); padding-top: 0.8rem; margin-top: 0.8rem;">
           <label class="checkbox-label" style="font-weight: 600; color: #fbbf24;">
             <input type="checkbox" id="prizeSystemCheck" checked>
@@ -1092,26 +1150,26 @@
             <div class="form-group" style="margin-bottom: 0.4rem;">
               <label for="prizeMode">Mod Urutan:</label>
               <select id="prizeMode">
-                <option value="countdown" selected>Undur (100 ➔ 1) [90 Hadiah, 10 Utama]</option>
-                <option value="countup">Menaik (1 ➔ 100)</option>
+                <option value="countdown" selected>Undur (Jumlah Hadiah ➔ 1)</option>
+                <option value="countup">Menaik (1 ➔ Jumlah Hadiah)</option>
               </select>
             </div>
 
             <div class="grid-2-col">
               <div class="form-group" style="margin-bottom: 0;">
                 <label for="totalPrizesInput">Jumlah Hadiah:</label>
-                <input type="number" id="totalPrizesInput" value="100" min="1" max="1000">
+                <input type="number" id="totalPrizesInput" value="100" min="1" max="10000">
               </div>
               <div class="form-group" style="margin-bottom: 0;">
                 <label for="grandPrizesInput">Hadiah Utama:</label>
-                <input type="number" id="grandPrizesInput" value="10" min="0" max="100">
+                <input type="number" id="grandPrizesInput" value="10" min="0" max="1000">
               </div>
             </div>
 
             <div class="form-group" style="margin-bottom: 0;">
               <label for="currentPrizeInput">Nombor Hadiah Seterusnya:</label>
               <div style="display: flex; gap: 0.4rem;">
-                <input type="number" id="currentPrizeInput" value="100" min="1" max="1000" style="flex: 1;">
+                <input type="number" id="currentPrizeInput" value="100" min="1" max="10000" style="flex: 1;">
                 <button class="btn btn-secondary" id="resetPrizeNumBtn" title="Set semula nombor hadiah" style="padding: 0 0.75rem;">
                   ↺ Reset
                 </button>
@@ -1119,9 +1177,8 @@
             </div>
 
             <div class="tip-box" id="prizeTipBox">
-              💡 <strong>Struktur 100 Hadiah:</strong><br>
-              • Hadiah #100 - #11: Hadiah No. 100 - No. 11 (90 hadiah)<br>
-              • Hadiah #10 - #1: <strong>Hadiah Utama</strong> (10 kemuncak)
+              💡 <strong>Struktur Hadiah:</strong><br>
+              • Sila tetapkan Jumlah Hadiah &amp; Hadiah Utama di atas.
             </div>
           </div>
         </div>
@@ -1135,7 +1192,7 @@
         <!-- Petunjuk Nombor Hadiah Semasa di Pentas -->
         <div class="prize-stage-banner regular" id="stagePrizeBanner">
           <span class="prize-tag-highlight" id="stagePrizeCategory">HADIAH</span>
-          <span id="stagePrizeTitle">Sedang Mencabut: Hadiah No. 100</span>
+          <span id="stagePrizeTitle">Sedang Mencabut: Hadiah No. -</span>
         </div>
 
         <div class="stage-subtitle" id="stageStatus">Sedia Untuk Cabutan Bertuah</div>
@@ -1147,6 +1204,12 @@
         <div class="draw-btn-container">
           <button class="btn-draw" id="drawBtn">
             <span>🎲</span> CABUT SEKARANG!
+          </button>
+          <button class="btn-bonus-draw" id="enableBonusBtn" style="display: none;">
+            ✨ + Cabutan Tambahan (Bonus Penganjur)
+          </button>
+          <button class="btn-bonus-stop" id="stopBonusBtn" style="display: none;">
+            🔒 Tamatkan Cabutan Tambahan
           </button>
         </div>
       </div>
@@ -1283,6 +1346,8 @@
     let winners = [];
     let isDrawing = false;
     let soundEnabled = true;
+    let isBonusMode = false;
+    let bonusDrawCounter = 1;
 
     // DOM Elements
     const namesInput = document.getElementById('namesInput');
@@ -1294,6 +1359,8 @@
     const drawDuration = document.getElementById('drawDuration');
     const removeWinnerCheck = document.getElementById('removeWinnerCheck');
     const drawBtn = document.getElementById('drawBtn');
+    const enableBonusBtn = document.getElementById('enableBonusBtn');
+    const stopBonusBtn = document.getElementById('stopBonusBtn');
     const stageStatus = document.getElementById('stageStatus');
     const rollingNameDisplay = document.getElementById('rollingNameDisplay');
     const displayScreen = document.getElementById('displayScreen');
@@ -1546,34 +1613,46 @@
       }
     }
 
-    function isAllPrizesCompleted() {
+    function isMainPrizesCompleted() {
       if (!prizeSystemCheck.checked) return false;
       const mode = prizeMode.value;
       const total = parseInt(totalPrizesInput.value, 10) || 100;
       const cur = parseInt(currentPrizeInput.value, 10);
       if (mode === 'countdown') {
-        return cur <= 0 || (winners.length > 0 && winners.some(w => w.prizeNum === 1));
+        return cur <= 0 || (winners.length > 0 && winners.some(w => !w.isBonus && w.prizeNum === 1));
       } else {
-        return cur > total || (winners.length > 0 && winners.some(w => w.prizeNum === total));
+        return cur > total || (winners.length > 0 && winners.some(w => !w.isBonus && w.prizeNum === total));
       }
+    }
+
+    function isAllPrizesCompleted() {
+      if (isBonusMode) return false;
+      return isMainPrizesCompleted();
     }
 
     function updateParticipantsDisplay() {
       const count = participants.length;
       participantCountBadge.textContent = `${count} Peserta`;
 
+      const mainCompleted = isMainPrizesCompleted();
       const completed = isAllPrizesCompleted();
 
       if (completed) {
         drawBtn.disabled = true;
         drawBtn.classList.add('btn-draw-completed');
         drawBtn.innerHTML = '<span>🏁</span> CABUTAN TELAH SELESAI';
-        drawBtn.title = 'Semua hadiah (termasuk Hadiah Utama No. 1) telah selesai dicabut.';
+        drawBtn.title = 'Semua hadiah utama telah selesai dicabut.';
+        enableBonusBtn.style.display = count > 0 ? 'inline-flex' : 'none';
+        stopBonusBtn.style.display = 'none';
       } else {
         drawBtn.disabled = count === 0 || isDrawing;
         drawBtn.classList.remove('btn-draw-completed');
-        drawBtn.innerHTML = '<span>🎲</span> CABUT SEKARANG!';
+        drawBtn.innerHTML = isBonusMode
+          ? '<span>✨</span> CABUT HADIAH TAMBAHAN!'
+          : '<span>🎲</span> CABUT SEKARANG!';
         drawBtn.title = '';
+        enableBonusBtn.style.display = 'none';
+        stopBonusBtn.style.display = (isBonusMode && mainCompleted) ? 'inline-flex' : 'none';
       }
 
       if (count === 0 && !isDrawing && !completed) {
@@ -1661,11 +1740,21 @@
       const cur = parseInt(currentPrizeInput.value, 10);
       const completed = isAllPrizesCompleted();
 
-      if (completed) {
+      const rawTotal = parseInt(totalPrizesInput.value, 10);
+      const total = (!isNaN(rawTotal) && rawTotal > 0) ? rawTotal : 100;
+      const rawGrand = parseInt(grandPrizesInput.value, 10);
+      const grandCount = (!isNaN(rawGrand) && rawGrand >= 0) ? rawGrand : 10;
+      const regularCount = Math.max(0, total - grandCount);
+
+      if (isBonusMode) {
+        stagePrizeBanner.className = 'prize-stage-banner grand';
+        stagePrizeCategory.textContent = '✨ CABUTAN TAMBAHAN ✨';
+        stagePrizeTitle.textContent = `Hadiah Bonus #${bonusDrawCounter} (Ikut Penganjur)`;
+      } else if (completed) {
         stagePrizeBanner.className = 'prize-stage-banner grand';
         stagePrizeCategory.textContent = '👑 SELESAI';
-        stagePrizeTitle.textContent = 'Semua 100 Hadiah Selesai Dicabut!';
-        stageStatus.textContent = '🎊 SEMUA 100 HADIAH SELESAI DICABUT! TAHNIAH KEPADA SEMUA! 🎊';
+        stagePrizeTitle.textContent = `Semua ${total} Hadiah Selesai Dicabut!`;
+        stageStatus.textContent = `🎊 SEMUA ${total} HADIAH SELESAI DICABUT! TAHNIAH KEPADA SEMUA! 🎊`;
       } else {
         const info = getPrizeDetails(cur);
         if (info.isGrand) {
@@ -1679,10 +1768,13 @@
         }
       }
 
+      // Kemaskini label dropdown Mod Urutan secara dinamik mengikut jumlah hadiah
+      const optDown = prizeMode.querySelector('option[value="countdown"]');
+      const optUp = prizeMode.querySelector('option[value="countup"]');
+      if (optDown) optDown.textContent = `Undur (${total} ➔ 1) [${regularCount} Hadiah, ${grandCount} Utama]`;
+      if (optUp) optUp.textContent = `Menaik (1 ➔ ${total})`;
+
       // Kemaskini teks bantuan struktur hadiah
-      const total = parseInt(totalPrizesInput.value, 10) || 100;
-      const grandCount = parseInt(grandPrizesInput.value, 10) || 10;
-      const regularCount = Math.max(0, total - grandCount);
       if (prizeMode.value === 'countdown') {
         prizeTipBox.innerHTML = `💡 <strong>Struktur ${total} Hadiah:</strong><br>
           • Hadiah #${total} - #${grandCount + 1}: Hadiah No. #${total} - #${grandCount + 1} (${regularCount} hadiah)<br>
@@ -1704,6 +1796,8 @@
         localStorage.setItem('luckydraw_total_prizes', totalPrizesInput.value);
         localStorage.setItem('luckydraw_grand_prizes', grandPrizesInput.value);
         localStorage.setItem('luckydraw_current_prize', currentPrizeInput.value);
+        localStorage.setItem('luckydraw_bonus_mode', isBonusMode);
+        localStorage.setItem('luckydraw_bonus_counter', bonusDrawCounter);
       } catch (e) {
         console.warn('Storage save failed:', e);
       }
@@ -1719,6 +1813,8 @@
         const savedTotalPrizes = localStorage.getItem('luckydraw_total_prizes');
         const savedGrandPrizes = localStorage.getItem('luckydraw_grand_prizes');
         const savedCurrentPrize = localStorage.getItem('luckydraw_current_prize');
+        const savedBonusMode = localStorage.getItem('luckydraw_bonus_mode');
+        const savedBonusCounter = localStorage.getItem('luckydraw_bonus_counter');
 
         if (savedNames !== null) {
           namesInput.value = savedNames;
@@ -1752,6 +1848,13 @@
         if (savedCurrentPrize) {
           currentPrizeInput.value = savedCurrentPrize;
         }
+        if (savedBonusMode !== null) {
+          isBonusMode = (savedBonusMode === 'true');
+        }
+        if (savedBonusCounter) {
+          const parsedBonus = parseInt(savedBonusCounter, 10);
+          if (!isNaN(parsedBonus) && parsedBonus > 0) bonusDrawCounter = parsedBonus;
+        }
       } catch (e) {
         console.warn('Storage load failed:', e);
       }
@@ -1775,8 +1878,8 @@
       let curPrize = parseInt(currentPrizeInput.value, 10) || 1;
       let maxPrizesAvailable = participants.length;
 
-      // Sekat bilangan cabutan supaya tidak melebihi baki nombor hadiah (contohnya jika tinggal Hadiah #1 sahaja)
-      if (prizeSystemCheck.checked && prizeMode.value === 'countdown') {
+      // Sekat bilangan cabutan supaya tidak melebihi baki nombor hadiah (kecuali dalam Mod Cabutan Tambahan)
+      if (!isBonusMode && prizeSystemCheck.checked && prizeMode.value === 'countdown') {
         maxPrizesAvailable = Math.min(participants.length, Math.max(0, curPrize));
       }
 
@@ -1837,52 +1940,73 @@
         const winnerName = pool.splice(randIdx, 1)[0];
         selectedWinners.push(winnerName);
 
-        const prizeInfo = getPrizeDetails(curPrize);
-        if (prizeInfo.isGrand) hasGrand = true;
-
         const now = new Date();
         const dateStr = now.toLocaleDateString('ms-MY', { day: '2-digit', month: '2-digit', year: 'numeric' });
         const timeStr = now.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-        const record = {
-          name: winnerName,
-          prizeNum: prizeInfo.prizeNum,
-          prizeCategory: prizeInfo.category,
-          prizeTitle: prizeInfo.title,
-          isGrand: prizeInfo.isGrand,
-          date: dateStr,
-          time: timeStr
-        };
-
-        // Buang sebarang rekod lama untuk prizeNum ini jika wujud (fail-safe cabutan semula)
-        const existingIdx = winners.findIndex(w => w.prizeNum === prizeInfo.prizeNum);
-        if (existingIdx !== -1) {
-          winners.splice(existingIdx, 1);
-        }
-
-        winners.unshift(record);
-        winnersDrawnInfo.push(record);
-
-        // Advance current prize number secara pintar: langkau nombor yang sudah pernah dicabut
-        if (mode === 'countdown') {
-          const drawnPrizeNums = new Set(winners.map(w => w.prizeNum));
-          let nextPrize = curPrize - 1;
-          while (nextPrize > 0 && drawnPrizeNums.has(nextPrize)) {
-            nextPrize--;
-          }
-          curPrize = nextPrize;
+        let record;
+        if (isBonusMode) {
+          hasGrand = true;
+          const bNum = bonusDrawCounter++;
+          record = {
+            name: winnerName,
+            prizeNum: `Bonus #${bNum}`,
+            isBonus: true,
+            bonusNum: bNum,
+            prizeCategory: 'Cabutan Tambahan',
+            prizeTitle: `Cabutan Tambahan #${bNum}`,
+            isGrand: true,
+            date: dateStr,
+            time: timeStr
+          };
+          winners.unshift(record);
+          winnersDrawnInfo.push(record);
         } else {
-          const total = parseInt(totalPrizesInput.value, 10) || 100;
-          const drawnPrizeNums = new Set(winners.map(w => w.prizeNum));
-          let nextPrize = curPrize + 1;
-          while (nextPrize <= total && drawnPrizeNums.has(nextPrize)) {
-            nextPrize++;
+          const prizeInfo = getPrizeDetails(curPrize);
+          if (prizeInfo.isGrand) hasGrand = true;
+
+          record = {
+            name: winnerName,
+            prizeNum: prizeInfo.prizeNum,
+            prizeCategory: prizeInfo.category,
+            prizeTitle: prizeInfo.title,
+            isGrand: prizeInfo.isGrand,
+            date: dateStr,
+            time: timeStr
+          };
+
+          // Buang sebarang rekod lama untuk prizeNum ini jika wujud (fail-safe cabutan semula)
+          const existingIdx = winners.findIndex(w => !w.isBonus && w.prizeNum === prizeInfo.prizeNum);
+          if (existingIdx !== -1) {
+            winners.splice(existingIdx, 1);
           }
-          curPrize = nextPrize;
+
+          winners.unshift(record);
+          winnersDrawnInfo.push(record);
+
+          // Advance current prize number secara pintar: langkau nombor yang sudah pernah dicabut
+          if (mode === 'countdown') {
+            const drawnPrizeNums = new Set(winners.filter(w => !w.isBonus).map(w => w.prizeNum));
+            let nextPrize = curPrize - 1;
+            while (nextPrize > 0 && drawnPrizeNums.has(nextPrize)) {
+              nextPrize--;
+            }
+            curPrize = nextPrize;
+          } else {
+            const total = parseInt(totalPrizesInput.value, 10) || 100;
+            const drawnPrizeNums = new Set(winners.filter(w => !w.isBonus).map(w => w.prizeNum));
+            let nextPrize = curPrize + 1;
+            while (nextPrize <= total && drawnPrizeNums.has(nextPrize)) {
+              nextPrize++;
+            }
+            curPrize = nextPrize;
+          }
         }
       }
 
-      currentPrizeInput.value = curPrize;
+      if (!isBonusMode) {
+        currentPrizeInput.value = curPrize;
+      }
       updateStagePrizeDisplay();
 
       // Keluarkan dari senarai peserta jika tetapan ditanda
@@ -1901,7 +2025,8 @@
 
       const completed = isAllPrizesCompleted();
       if (completed) {
-        stageStatus.textContent = "🎊 SEMUA 100 HADIAH SELESAI DICABUT! TAHNIAH KEPADA SEMUA! 🎊";
+        const totalPrizes = parseInt(totalPrizesInput.value, 10) || 100;
+        stageStatus.textContent = `🎊 SEMUA ${totalPrizes} HADIAH SELESAI DICABUT! TAHNIAH KEPADA SEMUA! 🎊`;
         playGrandWinSound();
         triggerConfetti(8000);
       } else if (hasGrand) {
@@ -1938,18 +2063,22 @@
       winners.forEach((w, index) => {
         const tr = document.createElement('tr');
         const rank = winners.length - index;
-        const numDisplay = w.prizeNum != null ? `#${w.prizeNum}` : `#${rank}`;
+        const numDisplay = w.isBonus
+          ? `Bonus #${w.bonusNum || ''}`
+          : (w.prizeNum != null ? `#${w.prizeNum}` : `#${rank}`);
         const isGrand = !!w.isGrand;
         const numBadge = isGrand 
           ? `<span class="prize-num-badge grand">${numDisplay}</span>` 
           : `<span class="prize-num-badge">${numDisplay}</span>`;
         let catText = w.prizeCategory || (isGrand ? 'Hadiah Utama' : 'Hadiah');
         if (catText === 'Hadiah Biasa') catText = 'Hadiah';
-        const catBadge = isGrand
-          ? `<span class="badge-prize-grand">⭐ Hadiah Utama</span>`
-          : `<span class="badge-prize-regular">${escapeHtml(catText)}</span>`;
+        const catBadge = w.isBonus
+          ? `<span class="badge-prize-bonus">✨ Cabutan Tambahan</span>`
+          : (isGrand
+            ? `<span class="badge-prize-grand">⭐ Hadiah Utama</span>`
+            : `<span class="badge-prize-regular">${escapeHtml(catText)}</span>`);
 
-        const redrawBtnHtml = w.prizeNum != null 
+        const redrawBtnHtml = (!w.isBonus && w.prizeNum != null)
           ? `<button class="btn-redraw" onclick="redrawWinner(${w.prizeNum})" title="Pemenang tidak hadir? Batal & cabut semula Hadiah #${w.prizeNum}">🔄 Cabut Semula</button>`
           : `<button class="btn-redraw" onclick="redrawWinnerByIndex(${index})" title="Pemenang tidak hadir? Batal & cabut semula">🔄 Cabut Semula</button>`;
 
@@ -2044,16 +2173,45 @@
       if (isDrawing) return;
       const w = winners[index];
       if (!w) return;
-      if (w.prizeNum != null) {
+      if (!w.isBonus && w.prizeNum != null) {
         redrawWinner(w.prizeNum);
-      } else {
-        if (!confirm(`Batalkan pemenang '${w.name}' dan buat cabutan semula?`)) return;
-        winners.splice(index, 1);
-        drawBatchCount.value = "1";
-        saveToStorage();
-        renderWinners();
-        updateParticipantsDisplay();
+        return;
       }
+
+      const label = w.isBonus ? `Cabutan Tambahan #${w.bonusNum || ''}` : 'Cabutan';
+      const confirmMsg =
+        `⚠️ PENGESAHAN PEMENANG TIDAK HADIR\n\n` +
+        `• Pemenang: ${w.name}\n` +
+        `• Hadiah: ${label}\n\n` +
+        `Batalkan kemenangan ini untuk cabut semula?`;
+      if (!confirm(confirmMsg)) return;
+
+      const returnToPool = confirm(
+        `Adakah anda mahu memasukkan semula nama '${w.name}' ke dalam senarai peserta?\n\n` +
+        `• [OK] = Ya, kembalikan ke dalam senarai peserta.\n` +
+        `• [Cancel] = Tidak (gugurkan terus kerana tidak hadir).`
+      );
+      if (returnToPool && !participants.includes(w.name)) {
+        participants.push(w.name);
+        namesInput.value = participants.join('\n');
+        parseNames();
+      }
+
+      winners.splice(index, 1);
+      if (w.isBonus) {
+        isBonusMode = true;
+        if (w.bonusNum) bonusDrawCounter = w.bonusNum;
+      }
+      drawBatchCount.value = "1";
+      if (winnerModal.classList.contains('active')) {
+        winnerModal.classList.remove('active');
+      }
+      saveToStorage();
+      renderWinners();
+      updateStagePrizeDisplay();
+      updateParticipantsDisplay();
+      stageStatus.textContent = `🔄 Giliran Cabutan Semula: ${label}! Tekan 'Cabut Sekarang'.`;
+      setDisplayName(`Cabutan Semula: ${label}`, false);
     }
 
     window.redrawWinner = redrawWinner;
@@ -2115,9 +2273,12 @@
           if (nameLen > 25) fontSizeStyle = 'font-size: 0.9rem;';
         }
 
-        const redrawCardBtn = w.prizeNum != null 
+        const winnerIndexInAll = winners.indexOf(w);
+        const redrawCardBtn = (!w.isBonus && w.prizeNum != null)
           ? `<button class="btn-card-redraw" onclick="event.stopPropagation(); redrawWinner(${w.prizeNum});" title="Tandakan Tidak Hadir & Cabut Semula Hadiah #${w.prizeNum}">❌ Tidak Hadir</button>`
-          : '';
+          : (winnerIndexInAll !== -1
+            ? `<button class="btn-card-redraw" onclick="event.stopPropagation(); redrawWinnerByIndex(${winnerIndexInAll});" title="Tandakan Tidak Hadir & Cabut Semula">❌ Tidak Hadir</button>`
+            : '');
 
         card.innerHTML = `
           <div class="card-prize-pill">${icon}${escapeHtml(prizeTitle)}</div>
@@ -2173,6 +2334,34 @@
 
     drawBtn.addEventListener('click', startLuckyDraw);
 
+    enableBonusBtn.addEventListener('click', () => {
+      if (isDrawing) return;
+      if (participants.length === 0) {
+        alert("Tiada lagi nama peserta yang tinggal untuk cabutan tambahan.");
+        return;
+      }
+      if (!confirm("Buka Mod Cabutan Tambahan (Bonus Penganjur)?\n\nAnda boleh mencabut seberapa banyak hadiah tambahan mengikut arahan penganjur (1 demi 1 atau berkumpulan).")) {
+        return;
+      }
+      isBonusMode = true;
+      updateStagePrizeDisplay();
+      updateParticipantsDisplay();
+      stageStatus.textContent = `✨ Mod Cabutan Tambahan Aktif! Sedia untuk Hadiah Bonus #${bonusDrawCounter}.`;
+      setDisplayName(`Cabutan Tambahan #${bonusDrawCounter}`, false);
+      saveToStorage();
+      if (typeof syncVipState === 'function') syncVipState(true);
+    });
+
+    stopBonusBtn.addEventListener('click', () => {
+      if (isDrawing) return;
+      if (!confirm("Tamatkan Mod Cabutan Tambahan dan kunci semula butang cabutan?")) return;
+      isBonusMode = false;
+      updateStagePrizeDisplay();
+      updateParticipantsDisplay();
+      saveToStorage();
+      if (typeof syncVipState === 'function') syncVipState(true);
+    });
+
     modalCloseBtn.addEventListener('click', () => {
       winnerModal.classList.remove('active');
     });
@@ -2196,6 +2385,8 @@
       if (winners.length === 0) return;
       if (confirm("Adakah anda pasti mahu memadamkan semua rekod pemenang bertuah?")) {
         winners = [];
+        isBonusMode = false;
+        bonusDrawCounter = 1;
         if (confirm("Adakah anda mahu menetapkan semula nombor hadiah ke permulaan juga?")) {
           if (prizeMode.value === 'countdown') {
             currentPrizeInput.value = totalPrizesInput.value || 100;
@@ -2245,6 +2436,10 @@
     });
 
     totalPrizesInput.addEventListener('input', () => {
+      const val = parseInt(totalPrizesInput.value, 10);
+      if (winners.length === 0 && prizeMode.value === 'countdown' && !isNaN(val) && val > 0) {
+        currentPrizeInput.value = val;
+      }
       updateStagePrizeDisplay();
       updateParticipantsDisplay();
       saveToStorage();
@@ -2391,8 +2586,11 @@
 
     function buildXlsxBlob(winnersList) {
       const todayFallback = new Date().toLocaleDateString('ms-MY', { day: '2-digit', month: '2-digit', year: 'numeric' });
-      // Susun mengikut urutan nombor hadiah (100 -> 1 untuk undur, atau 1 -> 100 untuk menaik)
+      // Susun mengikut urutan nombor hadiah, kemudian Cabutan Tambahan (Bonus) di bahagian akhir
       const ordered = [...winnersList].sort((a, b) => {
+        if (a.isBonus && !b.isBonus) return 1;
+        if (!a.isBonus && b.isBonus) return -1;
+        if (a.isBonus && b.isBonus) return (a.bonusNum || 0) - (b.bonusNum || 0);
         if (a.prizeNum != null && b.prizeNum != null) {
           return prizeMode.value === 'countup' ? a.prizeNum - b.prizeNum : b.prizeNum - a.prizeNum;
         }
@@ -2547,8 +2745,11 @@
         return;
       }
       const todayFallback = new Date().toLocaleDateString('ms-MY', { day: '2-digit', month: '2-digit', year: 'numeric' });
-      // Susun mengikut urutan nombor hadiah
+      // Susun mengikut urutan nombor hadiah, kemudian Cabutan Tambahan (Bonus) di bahagian akhir
       const ordered = [...winners].sort((a, b) => {
+        if (a.isBonus && !b.isBonus) return 1;
+        if (!a.isBonus && b.isBonus) return -1;
+        if (a.isBonus && b.isBonus) return (a.bonusNum || 0) - (b.bonusNum || 0);
         if (a.prizeNum != null && b.prizeNum != null) {
           return prizeMode.value === 'countup' ? a.prizeNum - b.prizeNum : b.prizeNum - a.prizeNum;
         }
@@ -2647,7 +2848,9 @@
       if (!isVipServerMode) return;
       try {
         const cur = parseInt(currentPrizeInput.value, 10) || 1;
-        const info = getPrizeDetails(cur);
+        const info = isBonusMode
+          ? { isGrand: true, title: `Cabutan Tambahan #${bonusDrawCounter}`, category: 'Cabutan Tambahan' }
+          : getPrizeDetails(cur);
         const completed = isAllPrizesCompleted();
         const latestWinner = winners.length > 0 ? {
           name: winners[0].name,
@@ -2658,7 +2861,7 @@
           isGrand: !!info.isGrand,
           isDrawing: !!isDrawing,
           isCompleted: !!completed,
-          currentPrizeNum: cur,
+          currentPrizeNum: isBonusMode ? `Bonus #${bonusDrawCounter}` : cur,
           prizeTitle: info.title,
           prizeCategory: info.category,
           lastWinner: latestWinner,
