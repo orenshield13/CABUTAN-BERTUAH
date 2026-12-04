@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skrin Projektor — Cabutan Bertuah Pro</title>
+  <style>
+    :root {
+      --primary: #f59e0b;
+      --bg-dark: #0f172a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 25%, #1e1b4b 0%, #0f172a 55%, #05070e 100%);
+      color: var(--text-main);
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 3rem;
+      position: relative;
+      user-select: none;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1500;
+    }
+
+    /* Cahaya Latar Pentas */
+    .stage-glow {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 70vw;
+      height: 70vh;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.16) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      transition: background 0.5s ease;
+    }
+
+    body.grand-theme .stage-glow {
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, transparent 70%);
+    }
+
+    .projector-stage {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1500px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 1.5rem;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .brand-logo {
+      font-size: 2.2rem;
+      filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.5));
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: linear-gradient(to right, #fef08a, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Banner Hadiah Semasa */
+    .prize-stage-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.75rem 2rem;
+      border-radius: 9999px;
+      font-size: clamp(1.1rem, 1.8vw, 1.55rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .prize-stage-banner.regular {
+      background: rgba(30, 41, 59, 0.9);
+      border: 2px solid rgba(96, 165, 250, 0.4);
+      color: #93c5fd;
+    }
+
+    .prize-stage-banner.regular .prize-tag-highlight {
+      background: #2563eb;
+      color: #fff;
+      padding: 0.3rem 0.95rem;
+      border-radius: 9999px;
+      font-size: 0.9em;
+    }
+
+    .prize-stage-banner.grand {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(220, 38, 38, 0.25));
+      border: 2px solid #f59e0b;
+      color: #fef08a;
+      box-shadow: 0 0 35px rgba(245, 158, 11, 0.45);
+      animation: pulseGrand 1.5s infinite alternate;
+    }
+
+    .prize-stage-banner.grand .prize-tag-highlight {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      padding: 0.3rem 1.05rem;
+      border-radius: 9999px;
+      font-size: 0.9em;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+    }
+
+    @keyframes pulseGrand {
+      0% { transform: scale(1); box-shadow: 0 0 20px rgba(245, 158, 11, 0.35); }
+      100% { transform: scale(1.03); box-shadow: 0 0 40px rgba(245, 158, 11, 0.65); }
+    }
+
+    .stage-subtitle {
+      font-size: clamp(1.1rem, 1.8vw, 1.55rem);
+      color: #cbd5e1;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      min-height: 1.5em;
+    }
+
+    /* Kotak Paparan Nama Gergasi (Terkunci Saiz) */
+    .display-screen {
+      width: 100%;
+      height: 290px;
+      min-height: 290px;
+      max-height: 290px;
+      background: radial-gradient(circle at 50% 35%, rgba(30, 41, 75, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
+      border: 3px solid rgba(245, 158, 11, 0.45);
+      border-radius: 28px;
+      padding: 1.5rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        inset 0 0 50px rgba(0, 0, 0, 0.75),
+        0 0 45px rgba(245, 158, 11, 0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.grand-theme .display-screen {
+      border-color: #f59e0b;
+      box-shadow:
+        inset 0 0 50px rgba(0, 0, 0, 0.75),
+        0 0 60px rgba(245, 158, 11, 0.35);
+    }
+
+    .rolling-name {
+      font-size: clamp(2.6rem, 5.2vw, 5.2rem);
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 0 25px rgba(255, 255, 255, 0.25);
+      line-height: 1.2;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      transition: font-size 0.12s ease;
+    }
+
+    .rolling-name.winner-highlight {
+      color: #fef08a;
+      text-shadow: 0 0 35px rgba(245, 158, 11, 0.9), 0 0 15px rgba(251, 191, 36, 0.6);
+      animation: pulseWin 0.6s infinite alternate;
+    }
+
+    @keyframes pulseWin {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.03); }
+    }
+
+    /* Butang Skrin Penuh Terapung di Penjuru Bawah Kanan */
+    .floating-controls {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      opacity: 0.35;
+      transition: opacity 0.25s ease;
+    }
+
+    .floating-controls:hover {
+      opacity: 1;
+    }
+
+    .btn-float {
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.55rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
+    }
+
+    .btn-float:hover {
+      background: #f59e0b;
+      color: #1e1b4b;
+      border-color: #fef08a;
+    }
+
+    /* Pop-up Pemenang Penuh Skrin di Projektor */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 18, 0.9);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      padding: 0.5rem;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-box {
+      background: linear-gradient(135deg, #1e1b4b, #0f172a);
+      border: 2px solid #f59e0b;
+      box-shadow: 0 0 60px rgba(245, 158, 11, 0.45);
+      border-radius: 20px;
+      width: 98.5vw;
+      height: 97vh;
+      padding: 1rem 1.5rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transform: scale(0.88);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .modal-overlay.active .modal-box {
+      transform: scale(1);
+    }
+
+    .modal-header-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      flex-shrink: 0;
+    }
+
+    .modal-icon {
+      font-size: 2.2rem;
+      line-height: 1;
+      animation: bounce 1s infinite alternate;
+    }
+
+    @keyframes bounce {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-5px); }
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #f59e0b;
+      font-weight: 800;
+    }
+
+    .modal-subtitle-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+
+    .modal-cards-grid {
+      display: grid;
+      gap: 0.8rem;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      margin: 0.6rem 0 0.2rem;
+      align-items: stretch;
+      grid-auto-rows: 1fr;
+    }
+
+    .modal-cards-grid.grid-1 { grid-template-columns: 1fr; max-width: 1000px; margin-left: auto; margin-right: auto; }
+    .modal-cards-grid.grid-2 { grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+    .modal-cards-grid.grid-3 { grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+    .modal-cards-grid.grid-4 { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .modal-cards-grid.grid-5 { grid-template-columns: repeat(5, 1fr); gap: 0.9rem; }
+    .modal-cards-grid.grid-6 { grid-template-columns: repeat(3, 1fr); gap: 0.9rem; }
+    .modal-cards-grid.grid-7,
+    .modal-cards-grid.grid-8 { grid-template-columns: repeat(4, 1fr); gap: 0.85rem; }
+    .modal-cards-grid.grid-9 { grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
+    .modal-cards-grid.grid-10 { grid-template-columns: repeat(5, 1fr); gap: 0.8rem; }
+    .modal-cards-grid.grid-12 { grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+    .modal-cards-grid.grid-15 { grid-template-columns: repeat(5, 1fr); gap: 0.7rem; }
+    .modal-cards-grid.grid-20 { grid-template-columns: repeat(5, 1fr); gap: 0.65rem; }
+
+    .winner-grid-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(245, 158, 11, 0.35);
+      border-radius: 16px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(0, 0, 0, 0.35);
+      animation: modalCardPopIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+      animation-delay: calc(var(--delay, 0) * 0.03s);
+    }
+
+    .winner-grid-card.grand {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(220, 38, 38, 0.22));
+      border: 2px solid #f59e0b;
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.45), inset 0 0 15px rgba(245, 158, 11, 0.25);
+    }
+
+    @keyframes modalCardPopIn {
+      0% { opacity: 0; transform: scale(0.85) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .card-prize-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 9999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(37, 99, 235, 0.25);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      margin-bottom: 0.5rem;
+    }
+
+    .winner-grid-card.grand .card-prize-pill {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      border-color: #fbbf24;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+    }
+
+    .card-winner-name {
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.18;
+      word-break: break-word;
+      width: 100%;
+      text-shadow: 0 0 14px rgba(255, 255, 255, 0.25);
+    }
+
+    .winner-grid-card.grand .card-winner-name {
+      color: #fef08a;
+      text-shadow: 0 0 20px rgba(245, 158, 11, 0.85), 0 0 8px rgba(251, 191, 36, 0.5);
+    }
+
+    .modal-cards-grid.grid-1 .card-prize-pill { font-size: 1.4rem; padding: 0.55rem 1.6rem; margin-bottom: 1.2rem; }
+    .modal-cards-grid.grid-1 .card-winner-name { font-size: clamp(3rem, 5.5vw, 5.4rem); }
+    .modal-cards-grid.grid-2 .card-prize-pill { font-size: 1.15rem; padding: 0.45rem 1.2rem; margin-bottom: 0.9rem; }
+    .modal-cards-grid.grid-2 .card-winner-name { font-size: clamp(2.3rem, 3.8vw, 3.8rem); }
+    .modal-cards-grid.grid-3 .card-winner-name { font-size: clamp(1.9rem, 2.8vw, 3rem); }
+    .modal-cards-grid.grid-4 .card-winner-name { font-size: clamp(1.9rem, 2.8vw, 2.9rem); }
+    .modal-cards-grid.grid-5 .card-winner-name { font-size: clamp(1.55rem, 2.15vw, 2.35rem); }
+    .modal-cards-grid.grid-6 .card-winner-name { font-size: clamp(1.7rem, 2.35vw, 2.45rem); }
+    .modal-cards-grid.grid-7 .card-winner-name,
+    .modal-cards-grid.grid-8 .card-winner-name { font-size: clamp(1.5rem, 2vw, 2.15rem); }
+    .modal-cards-grid.grid-9 .card-winner-name { font-size: clamp(1.5rem, 1.95vw, 2.1rem); }
+    .modal-cards-grid.grid-10 .card-winner-name { font-size: clamp(1.45rem, 1.9vw, 2rem); }
+    .modal-cards-grid.grid-12 .card-winner-name { font-size: clamp(1.4rem, 1.8vw, 1.9rem); }
+    .modal-cards-grid.grid-15 .card-winner-name { font-size: clamp(1.32rem, 1.65vw, 1.8rem); }
+    .modal-cards-grid.grid-20 .card-prize-pill { font-size: 0.78rem; padding: 0.2rem 0.65rem; margin-bottom: 0.3rem; }
+    .modal-cards-grid.grid-20 .card-winner-name { font-size: clamp(1.3rem, 1.65vw, 1.8rem); }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+  <div class="stage-glow"></div>
+
+  <main class="projector-stage">
+    <div class="brand-header">
+      <span class="brand-logo">🎁</span>
+      <span class="brand-title">Cabutan Bertuah</span>
+    </div>
+
+    <div class="prize-stage-banner regular" id="stagePrizeBanner">
+      <span class="prize-tag-highlight" id="stagePrizeCategory">HADIAH</span>
+      <span id="stagePrizeTitle">Menunggu Sambungan Pentas...</span>
+    </div>
+
+    <div class="stage-subtitle" id="stageStatus">Sedia Untuk Cabutan Bertuah</div>
+
+    <div class="display-screen" id="displayScreen">
+      <div class="rolling-name" id="rollingNameDisplay">Cabutan Bertuah</div>
+    </div>
+  </main>
+
+  <div class="floating-controls">
+    <button class="btn-float" id="fullscreenBtn">⛶ Skrin Penuh</button>
+  </div>
+
+  <!-- Pop-up Pemenang Penuh Skrin (Bersih Tanpa Butang Kawalan Urusetia) -->
+  <div class="modal-overlay" id="winnerModal">
+    <div class="modal-box">
+      <div class="modal-header-section">
+        <div class="modal-icon">🎉</div>
+        <div class="modal-title" id="modalMainTitle">Tahniah Kepada Pemenang!</div>
+        <div class="modal-subtitle-badge" id="modalSubtitleBadge">1 Pemenang Dipilih</div>
+      </div>
+
+      <div class="modal-cards-grid" id="modalCardsGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const stagePrizeBanner = document.getElementById('stagePrizeBanner');
+    const stagePrizeCategory = document.getElementById('stagePrizeCategory');
+    const stagePrizeTitle = document.getElementById('stagePrizeTitle');
+    const stageStatus = document.getElementById('stageStatus');
+    const rollingNameDisplay = document.getElementById('rollingNameDisplay');
+    const winnerModal = document.getElementById('winnerModal');
+    const modalMainTitle = document.getElementById('modalMainTitle');
+    const modalSubtitleBadge = document.getElementById('modalSubtitleBadge');
+    const modalCardsGrid = document.getElementById('modalCardsGrid');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    function setDisplayName(text, isWinner = false) {
+      rollingNameDisplay.textContent = text;
+      const len = (text || '').length;
+      if (len > 36) {
+        rollingNameDisplay.style.fontSize = 'clamp(1.8rem, 3.2vw, 3.1rem)';
+      } else if (len > 24) {
+        rollingNameDisplay.style.fontSize = 'clamp(2.2rem, 4vw, 4rem)';
+      } else {
+        rollingNameDisplay.style.fontSize = 'clamp(2.6rem, 5.2vw, 5.2rem)';
+      }
+      if (isWinner) {
+        rollingNameDisplay.classList.add('winner-highlight');
+      } else {
+        rollingNameDisplay.classList.remove('winner-highlight');
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    let confettiAnimId = null;
+    function triggerConfetti(durationMs = 5000) {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#f59e0b', '#fbbf24', '#ec4899', '#8b5cf6', '#10b981', '#3b82f6', '#ffffff'];
+      const particles = [];
+      for (let i = 0; i < 160; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          size: Math.random() * 10 + 5,
+          speedY: Math.random() * 4 + 2.5,
+          speedX: Math.random() * 3 - 1.5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: Math.random() * 8 - 4,
+          opacity: 1
+        });
+      }
+
+      const start = performance.now();
+      function update(now) {
+        const elapsed = now - start;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.rotation += p.rotSpeed;
+          if (elapsed > durationMs - 1000) {
+            p.opacity = Math.max(0, 1 - (elapsed - (durationMs - 1000)) / 1000);
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.opacity;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        if (elapsed < durationMs) {
+          confettiAnimId = requestAnimationFrame(update);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      confettiAnimId = requestAnimationFrame(update);
+    }
+
+    function showWinnerModal(list) {
+      const total = (list || []).length;
+      if (total === 0) return;
+
+      if (total === 1) {
+        modalMainTitle.textContent = "Tahniah Kepada Pemenang!";
+        modalSubtitleBadge.textContent = "1 Pemenang Bertuah Dipilih";
+      } else {
+        modalMainTitle.textContent = "Tahniah Kepada Semua Pemenang!";
+        modalSubtitleBadge.textContent = `${total} Pemenang Dipilih Serentak`;
+      }
+
+      modalCardsGrid.className = 'modal-cards-grid';
+      let gridClass = 'grid-20';
+      if (total <= 10) gridClass = `grid-${total}`;
+      else if (total <= 12) gridClass = 'grid-12';
+      else if (total <= 15) gridClass = 'grid-15';
+      else gridClass = 'grid-20';
+      modalCardsGrid.classList.add(gridClass);
+
+      modalCardsGrid.innerHTML = '';
+      list.forEach((w, idx) => {
+        const card = document.createElement('div');
+        card.className = `winner-grid-card ${w.isGrand ? 'grand' : ''}`;
+        card.style.setProperty('--delay', idx);
+
+        const icon = w.isGrand ? '⭐ ' : '🎁 ';
+        let prizeTitle = w.prizeTitle || (w.prizeNum != null ? `Hadiah #${w.prizeNum}` : 'Pemenang');
+        prizeTitle = prizeTitle.replace(/Hadiah Biasa/gi, 'Hadiah');
+
+        const nameLen = (w.name || '').length;
+        let fontSizeStyle = '';
+        if (total === 1) {
+          if (nameLen > 38) fontSizeStyle = 'font-size: clamp(2.2rem, 4vw, 3.6rem);';
+          else if (nameLen > 24) fontSizeStyle = 'font-size: clamp(2.6rem, 4.6vw, 4.3rem);';
+        } else if (total === 2) {
+          if (nameLen > 32) fontSizeStyle = 'font-size: clamp(1.8rem, 2.8vw, 2.7rem);';
+          else if (nameLen > 22) fontSizeStyle = 'font-size: clamp(2rem, 3.2vw, 3.1rem);';
+        } else if (total <= 4) {
+          if (nameLen > 30) fontSizeStyle = 'font-size: clamp(1.45rem, 2.1vw, 2.1rem);';
+        } else if (total <= 20) {
+          if (nameLen > 30) fontSizeStyle = 'font-size: clamp(1.05rem, 1.3vw, 1.4rem);';
+        }
+
+        card.innerHTML = `
+          <div class="card-prize-pill">${icon}${escapeHtml(prizeTitle)}</div>
+          <div class="card-winner-name" style="${fontSizeStyle}">${escapeHtml(w.name)}</div>
+        `;
+        modalCardsGrid.appendChild(card);
+      });
+
+      winnerModal.classList.add('active');
+    }
+
+    function handleMessage(msg) {
+      if (!msg || !msg.type) return;
+      const { type, payload } = msg;
+
+      if (type === 'STATE_SYNC') {
+        stagePrizeBanner.style.display = payload.bannerVisible ? 'inline-flex' : 'none';
+        stagePrizeBanner.className = `prize-stage-banner ${payload.bannerClass || 'regular'}`;
+        stagePrizeCategory.textContent = payload.prizeCategory || 'HADIAH';
+        stagePrizeTitle.textContent = payload.prizeTitle || '';
+        stageStatus.textContent = payload.stageStatus || '';
+
+        if (payload.bannerClass === 'grand') {
+          document.body.classList.add('grand-theme');
+        } else {
+          document.body.classList.remove('grand-theme');
+        }
+
+        if (payload.displayName !== undefined) {
+          setDisplayName(payload.displayName, !!payload.isWinnerHighlight);
+        }
+      } else if (type === 'ROLL_TICK') {
+        if (winnerModal.classList.contains('active')) {
+          winnerModal.classList.remove('active');
+        }
+        setDisplayName(payload.name || '', false);
+      } else if (type === 'SHOW_WINNERS') {
+        showWinnerModal(payload.winners || []);
+        if (payload.confettiDuration) {
+          triggerConfetti(payload.confettiDuration);
+        }
+      } else if (type === 'CLOSE_MODAL') {
+        winnerModal.classList.remove('active');
+      }
+    }
+
+    // Sambungan terus dari Tetingkap Urusetia (BroadcastChannel + postMessage)
+    let channel = null;
+    if ('BroadcastChannel' in window) {
+      channel = new BroadcastChannel('luckydraw_projector');
+      channel.onmessage = (e) => handleMessage(e.data);
+      channel.postMessage({ type: 'PROJECTOR_READY' });
+    }
+
+    window.addEventListener('message', (e) => handleMessage(e.data));
+    if (window.opener) {
+      window.opener.postMessage({ type: 'PROJECTOR_READY' }, '*');
+    }
+
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+        fullscreenBtn.textContent = '✕ Keluar Skrin Penuh';
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+        fullscreenBtn.textContent = '⛶ Skrin Penuh';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1122,6 +1122,9 @@
       </div>
     </div>
     <div class="top-controls">
+      <button class="btn-icon" id="projectorBtn" title="Buka Skrin Projektor Asing (Extend Display)" style="border-color: rgba(99, 102, 241, 0.5); color: #c7d2fe;">
+        📽️ Skrin Projektor
+      </button>
       <button class="btn-icon" id="vipModeBtn" title="Sambung Telefon VIP untuk Top 10" style="border-color: rgba(245, 158, 11, 0.45); color: #fcd34d;">
         📱 Mod VIP (Telefon)
       </button>
@@ -1985,7 +1988,11 @@
         // Slow down smoothly towards the end
         if (time - lastTick > intervalMs) {
           const randomIndex = Math.floor(Math.random() * participants.length);
-          setDisplayName(participants[randomIndex], false);
+          const pickedTickName = participants[randomIndex];
+          setDisplayName(pickedTickName, false);
+          if (typeof sendToProjector === 'function') {
+            sendToProjector('ROLL_TICK', { name: pickedTickName });
+          }
           playTickSound();
           lastTick = time;
 
@@ -2142,6 +2149,12 @@
 
       // Buka Modal Popup
       showWinnerModal(winnersDrawnInfo);
+      if (typeof sendToProjector === 'function') {
+        sendToProjector('SHOW_WINNERS', {
+          winners: winnersDrawnInfo,
+          confettiDuration: completed ? 8000 : (hasGrand ? 7000 : 5000)
+        });
+      }
     }
 
     function renderWinners() {
@@ -2470,11 +2483,13 @@
 
     modalCloseBtn.addEventListener('click', () => {
       winnerModal.classList.remove('active');
+      if (typeof sendToProjector === 'function') sendToProjector('CLOSE_MODAL', {});
     });
 
     winnerModal.addEventListener('click', (e) => {
       if (e.target === winnerModal) {
         winnerModal.classList.remove('active');
+        if (typeof sendToProjector === 'function') sendToProjector('CLOSE_MODAL', {});
       }
     });
 
@@ -2484,6 +2499,7 @@
       if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') {
         e.preventDefault();
         winnerModal.classList.remove('active');
+        if (typeof sendToProjector === 'function') sendToProjector('CLOSE_MODAL', {});
       }
     });
 
@@ -3074,6 +3090,62 @@
       }
     });
 
+    /* ========================================================
+       9. KAWALAN SKRIN PROJEKTOR ASING (DUAL SCREEN / EXTEND)
+       ======================================================== */
+    const projectorBtn = document.getElementById('projectorBtn');
+    const projectorChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('luckydraw_projector') : null;
+    let projectorWindow = null;
+
+    function sendToProjector(type, payload) {
+      const msg = { type, payload };
+      if (projectorChannel) {
+        try { projectorChannel.postMessage(msg); } catch (e) {}
+      }
+      if (projectorWindow && !projectorWindow.closed) {
+        try { projectorWindow.postMessage(msg, '*'); } catch (e) {}
+      }
+    }
+
+    function syncProjectorState() {
+      const bannerClass = stagePrizeBanner.classList.contains('grand') ? 'grand' : 'regular';
+      sendToProjector('STATE_SYNC', {
+        bannerVisible: stagePrizeBanner.style.display !== 'none',
+        bannerClass,
+        prizeCategory: stagePrizeCategory.textContent,
+        prizeTitle: stagePrizeTitle.textContent,
+        stageStatus: stageStatus.textContent,
+        displayName: rollingNameDisplay.textContent,
+        isWinnerHighlight: rollingNameDisplay.classList.contains('winner-highlight'),
+        isDrawing
+      });
+    }
+
+    if (projectorChannel) {
+      projectorChannel.onmessage = (e) => {
+        if (e.data && e.data.type === 'PROJECTOR_READY') {
+          syncProjectorState();
+        }
+      };
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'PROJECTOR_READY') {
+        syncProjectorState();
+      }
+    });
+
+    projectorBtn.addEventListener('click', () => {
+      const targetUrl = isVipServerMode ? '/projector' : 'projector.html';
+      projectorWindow = window.open(targetUrl, 'LuckyDrawProjector', 'width=1280,height=720');
+      if (!projectorWindow) {
+        alert("Sila benarkan 'Pop-ups' pada pelayar anda untuk membuka Skrin Projektor.");
+        return;
+      }
+      setTimeout(syncProjectorState, 400);
+      setTimeout(syncProjectorState, 1000);
+    });
+
     // Mulakan data dari simpanan setempat
     loadFromStorage();
 
@@ -3083,6 +3155,12 @@
       setInterval(() => syncVipState(false), isRemoteCloudHost ? 1200 : 600);
       setInterval(pollVipTrigger, isRemoteCloudHost ? 1000 : 300);
     }
+
+    // Segerakkan paparan projektor secara berkala
+    syncProjectorState();
+    setInterval(() => {
+      if (!isDrawing) syncProjectorState();
+    }, 600);
   </script>
 </body>
 </html>
