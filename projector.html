@@ -212,28 +212,34 @@
       position: fixed;
       bottom: 1.25rem;
       right: 1.25rem;
-      z-index: 200;
+      z-index: 2000;
       display: flex;
       align-items: center;
       gap: 0.6rem;
-      opacity: 0.35;
+      opacity: 0.92;
       transition: opacity 0.25s ease;
     }
 
-    .floating-controls:hover {
+    body.is-fullscreen .floating-controls {
+      opacity: 0.06;
+    }
+
+    .floating-controls:hover,
+    body.is-fullscreen .floating-controls:hover {
       opacity: 1;
     }
 
     .btn-float {
-      background: rgba(15, 23, 42, 0.85);
-      color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 0.55rem 1rem;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(234, 88, 12, 0.22));
+      color: #fef08a;
+      border: 1.5px solid rgba(245, 158, 11, 0.65);
+      padding: 0.65rem 1.3rem;
       border-radius: 9999px;
-      font-size: 0.85rem;
-      font-weight: 700;
+      font-size: 0.92rem;
+      font-weight: 800;
       cursor: pointer;
       backdrop-filter: blur(8px);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
       transition: all 0.2s ease;
     }
 
@@ -241,6 +247,7 @@
       background: #f59e0b;
       color: #1e1b4b;
       border-color: #fef08a;
+      transform: scale(1.04);
     }
 
     /* Pop-up Pemenang Penuh Skrin di Projektor */
@@ -658,15 +665,32 @@
       window.opener.postMessage({ type: 'PROJECTOR_READY' }, '*');
     }
 
-    fullscreenBtn.addEventListener('click', () => {
+    function toggleProjectorFullscreen() {
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {});
-        fullscreenBtn.textContent = '✕ Keluar Skrin Penuh';
       } else if (document.exitFullscreen) {
         document.exitFullscreen();
-        fullscreenBtn.textContent = '⛶ Skrin Penuh';
+      }
+    }
+
+    function updateFullscreenUI() {
+      const isFs = !!document.fullscreenElement;
+      document.body.classList.toggle('is-fullscreen', isFs);
+      fullscreenBtn.textContent = isFs ? '✕ Keluar Skrin Penuh' : '⛶ Skrin Penuh (atau Dwiklik)';
+    }
+
+    fullscreenBtn.textContent = '⛶ Skrin Penuh (atau Dwiklik)';
+    fullscreenBtn.addEventListener('click', toggleProjectorFullscreen);
+    document.addEventListener('dblclick', (e) => {
+      if (e.target.closest('button')) return;
+      toggleProjectorFullscreen();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'f' || e.key === 'F') {
+        toggleProjectorFullscreen();
       }
     });
+    document.addEventListener('fullscreenchange', updateFullscreenUI);
   </script>
 </body>
 </html>
